@@ -1,0 +1,11 @@
+feature_set,held_out_family,n_holdout_flows,threshold_at_fpr,operating_fpr,achieved_fpr,degenerate_threshold,detection_rate_unseen,median_attack_score
+STRICT,DoS Hulk,158469,0.01,0.01,0.0115,False,1.0,0.37
+STRICT,PortScan,159023,0.005,0.01,0.0113,False,0.0153,0.0
+STRICT,DDoS,95123,0.01,0.01,0.0119,False,1.0,0.54
+STRICT,FTP-Patator,3973,0.01,0.01,0.0118,False,1.0,0.055
+STRICT,Bot,738,0.01,0.01,0.0112,False,0.0678,0.005
+FULL,DoS Hulk,158469,0.01,0.01,0.0108,False,1.0,0.42
+FULL,PortScan,159023,0.0,0.01,0.0099,True,0.1962,0.0
+FULL,DDoS,95123,0.01,0.01,0.011,False,1.0,0.62
+FULL,FTP-Patator,3973,0.01,0.01,0.011,False,1.0,0.19
+FULL,Bot,738,0.01,0.01,0.0105,False,0.9566,0.015
