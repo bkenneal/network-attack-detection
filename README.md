@@ -15,7 +15,7 @@ CICFlowMeter mishandled TCP session termination, several features were computed
 incorrectly, and time-window labeling mislabeled flows — so models trained on it
 partly learn the bugs. This project uses the **Distrinet regeneration (post-Nov
 2021, all three fixes)**, sourced directly from the maintainers — *not* the Kaggle
-mirrors, which redistribute the flawed original. The EDA notebook validates the
+mirrors, which redistribute the flawed original. The dataset can be found here: https://intrusion-detection.distrinet-research.be/WTMC2021/tools_datasets.html. The EDA notebook validates the
 load against the authors' published per-class composition (deltas < 0.04%).
 
 ## Key findings
@@ -82,7 +82,7 @@ the modeling notebook converts these to parquet once and reuses them.
 
 ## Reproducibility
 
-`RANDOM_STATE = 320` throughout; the full modeling pipeline is deterministic — a
+`RANDOM_STATE = 320` throughout; the full modeling pipeline is deterministic, a
 clean re-run reproduces all committed CSVs byte-for-byte. The one stochastic
 stage, LLM generation, is pinned (model + temperature 0) and judged by its
 validation outcome rather than exact wording; all prompts and responses are
