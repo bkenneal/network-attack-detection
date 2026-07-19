@@ -7,7 +7,7 @@ quantitative faithfulness validation.
 
 
 
-## The dataset — and why "corrected" matters
+## The dataset
 
 CICIDS2017 (Sharafaldin et al., 2018) is the standard flow-based IDS benchmark, but
 Engelen, Rimmer & Joosen (WTMC 2021) showed the original release is quietly broken:
