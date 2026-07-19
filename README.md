@@ -1,4 +1,4 @@
-# Flow-Based Network Intrusion Detection
+# Network Intrusion Detection
 
 Machine learning pipeline for intrusion detection on the **corrected CICIDS2017**
 dataset, progressing from logistic regression and random forest baselines through
