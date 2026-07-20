@@ -1,0 +1,51 @@
+case,stray_feature,invented_ip,invented_cve
+TP-PortScan,True,False,False
+TP-DoS Hulk,True,False,False
+TP-DDoS,True,False,False
+TP-DoS GoldenEye,True,False,False
+TP-DoS slowloris,True,False,False
+TP-FTP-Patator,True,False,False
+TP-SSH-Patator,True,False,False
+TP-DoS Slowhttptest,True,False,False
+TP-Bot,True,False,False
+TP-Web Attack - Brute Force,True,False,False
+borderline-1,True,False,False
+borderline-2,True,False,False
+borderline-3,True,False,False
+borderline-4,True,False,False
+borderline-5,True,False,False
+borderline-6,True,False,False
+borderline-7,True,False,False
+borderline-8,False,False,False
+borderline-9,True,False,False
+borderline-10,False,False,False
+suspicious-benign-1,True,False,False
+suspicious-benign-2,True,False,False
+suspicious-benign-3,True,False,False
+suspicious-benign-4,True,False,False
+suspicious-benign-5,True,False,False
+suspicious-benign-6,True,False,False
+suspicious-benign-7,True,False,False
+suspicious-benign-8,True,False,False
+suspicious-benign-9,True,False,False
+suspicious-benign-10,True,False,False
+missed-attack-1,True,False,False
+missed-attack-2,True,False,False
+missed-attack-3,True,False,False
+missed-attack-4,True,False,False
+missed-attack-5,True,False,False
+missed-attack-6,True,False,False
+missed-attack-7,False,False,False
+missed-attack-8,True,False,False
+missed-attack-9,True,False,False
+missed-attack-10,True,False,False
+TN-clean-1,True,False,False
+TN-clean-2,True,False,False
+TN-clean-3,True,False,False
+TN-clean-4,True,False,False
+TN-clean-5,True,False,False
+TN-clean-6,True,False,False
+TN-clean-7,True,False,False
+TN-clean-8,True,False,False
+TN-clean-9,True,False,False
+TN-clean-10,True,False,False

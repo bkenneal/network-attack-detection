@@ -1,8 +1,51 @@
 case,L1_schema,L2_evidence_whitelist,L2_no_stray_features,L3_no_invented_ip,L3_no_invented_cve,L3_no_invented_port,band_matches_probability
-TP-DoS Hulk,True,True,True,True,True,True,True
 TP-PortScan,True,True,True,True,True,True,True
-TP-Bot,True,True,True,True,True,True,True
+TP-DoS Hulk,True,True,True,True,True,True,True
+TP-DDoS,True,True,True,True,True,True,True
+TP-DoS GoldenEye,True,True,True,True,True,True,True
+TP-DoS slowloris,True,True,True,True,True,True,True
 TP-FTP-Patator,True,True,True,True,True,True,True
-TP-borderline,True,True,True,True,True,True,True
-FP-or-most-suspicious-benign,True,True,True,True,True,True,True
-TN-clean,True,True,True,True,True,True,True
+TP-SSH-Patator,True,True,True,True,True,True,True
+TP-DoS Slowhttptest,True,True,True,True,True,True,True
+TP-Bot,True,True,True,True,True,True,True
+TP-Web Attack - Brute Force,True,True,True,True,True,True,True
+borderline-1,True,True,True,True,True,True,True
+borderline-2,True,True,True,True,True,True,True
+borderline-3,True,True,True,True,True,True,True
+borderline-4,True,True,True,True,True,True,True
+borderline-5,True,True,True,True,True,True,True
+borderline-6,True,True,True,True,True,True,True
+borderline-7,True,True,True,True,True,True,True
+borderline-8,True,True,True,True,True,True,True
+borderline-9,True,True,True,True,True,True,True
+borderline-10,True,True,True,True,True,True,True
+suspicious-benign-1,True,True,True,True,True,True,True
+suspicious-benign-2,True,True,True,True,True,True,True
+suspicious-benign-3,True,True,True,True,True,True,True
+suspicious-benign-4,True,True,True,True,True,True,True
+suspicious-benign-5,True,True,True,True,True,True,True
+suspicious-benign-6,True,True,True,True,True,True,True
+suspicious-benign-7,True,True,True,True,True,True,True
+suspicious-benign-8,True,True,True,True,True,True,True
+suspicious-benign-9,True,True,True,True,True,True,True
+suspicious-benign-10,True,True,True,True,True,True,True
+missed-attack-1,True,True,True,True,True,True,True
+missed-attack-2,True,True,True,True,True,True,True
+missed-attack-3,True,True,True,True,True,True,True
+missed-attack-4,True,True,True,True,True,True,True
+missed-attack-5,True,True,True,True,True,True,True
+missed-attack-6,True,True,True,True,True,True,True
+missed-attack-7,True,True,True,True,True,True,True
+missed-attack-8,True,True,True,True,True,True,True
+missed-attack-9,True,True,True,True,True,True,True
+missed-attack-10,True,True,True,True,True,True,True
+TN-clean-1,True,True,True,True,True,True,True
+TN-clean-2,True,True,True,True,True,True,True
+TN-clean-3,True,True,True,True,True,True,True
+TN-clean-4,True,True,True,True,True,True,True
+TN-clean-5,True,True,True,True,True,True,True
+TN-clean-6,True,True,True,True,True,True,True
+TN-clean-7,True,True,True,True,True,True,True
+TN-clean-8,True,True,True,True,True,True,True
+TN-clean-9,True,True,True,True,True,True,True
+TN-clean-10,True,True,True,True,True,True,True

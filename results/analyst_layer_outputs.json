@@ -1,52 +1,5 @@
 [
   {
-    "case": "TP-DoS Hulk",
-    "true_label": "DoS Hulk",
-    "p_attack": 1.0,
-    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Bwd Packet Length Std: value=1758, SHAP contribution=+0.0693\n- Packet Length Std: value=1424, SHAP contribution=+0.0446\n- Bwd Packet Length Mean: value=1656, SHAP contribution=+0.0407\n- RST Flag Count: value=2, SHAP contribution=+0.0385\n- Packet Length Variance: value=2.028e+06, SHAP contribution=+0.0362\n- SYN Flag Count: value=3, SHAP contribution=+0.0330\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
-    "report": {
-      "verdict": "ATTACK",
-      "confidence_band": "high confidence",
-      "evidence": [
-        {
-          "feature": "RST Flag Count",
-          "direction": "raises_suspicion"
-        },
-        {
-          "feature": "SYN Flag Count",
-          "direction": "raises_suspicion"
-        },
-        {
-          "feature": "Bwd Packet Length Std",
-          "direction": "raises_suspicion"
-        },
-        {
-          "feature": "Packet Length Variance",
-          "direction": "raises_suspicion"
-        },
-        {
-          "feature": "Bwd Packet Length Mean",
-          "direction": "raises_suspicion"
-        },
-        {
-          "feature": "Packet Length Std",
-          "direction": "raises_suspicion"
-        }
-      ],
-      "explanation": "The model flags this flow as an attack with high confidence (P=1.000). The elevated SYN Flag Count and RST Flag Count together suggest abnormal connection setup and teardown behavior, consistent with scanning or session manipulation activity. The unusually high Bwd Packet Length Std, Bwd Packet Length Mean, Packet Length Std, and Packet Length Variance indicate large, highly irregular backward packet sizes, which deviate significantly from normal traffic patterns. This combination of flag anomalies and extreme packet length variability is a strong indicator of malicious traffic. Evidence is consistent across all top features.",
-      "recommended_action": "Isolate the source host associated with this flow and conduct a full packet capture review to determine the scope and intent of the anomalous connection behavior."
-    },
-    "audit": {
-      "L1_schema": true,
-      "L2_evidence_whitelist": true,
-      "L2_no_stray_features": true,
-      "L3_no_invented_ip": true,
-      "L3_no_invented_cve": true,
-      "L3_no_invented_port": true,
-      "band_matches_probability": true
-    }
-  },
-  {
     "case": "TP-PortScan",
     "true_label": "PortScan",
     "p_attack": 1.0,
@@ -80,8 +33,8 @@
           "direction": "lowers_suspicion"
         }
       ],
-      "explanation": "The model flags this flow as an attack with very high confidence. The co-occurrence of RST Flag Count, SYN Flag Count, and ACK Flag Count each equaling 1 within a single flow is consistent with abnormal or crafted TCP handshake behavior, potentially indicative of scanning or connection manipulation. Fwd Header Length and Fwd Seg Size Min both at 40 suggest minimal or no payload, a pattern common in probe or reconnaissance traffic. The Dst Port value slightly lowers suspicion, as it contributed negatively to the attack score, but does not override the overall signal. Evidence is strong but analysts should verify context.",
-      "recommended_action": "Isolate the source host associated with this flow and review its recent connection history for additional anomalous TCP flag combinations or port scanning patterns."
+      "explanation": "The model flags this flow as an attack with very high confidence. The co-occurrence of SYN Flag Count, ACK Flag Count, and RST Flag Count each equal to 1 within a single flow is atypical of normal session establishment and suggests abnormal TCP flag manipulation, consistent with scanning or connection-reset abuse. Fwd Header Length and Fwd Seg Size Min both at 40 bytes indicate minimal or no payload, a pattern common in probe or crafted-packet activity. Dst Port contributes a slight negative (suspicion-lowering) signal, meaning the destination port is somewhat less associated with attack traffic, but this does not override the strong flag-based indicators.",
+      "recommended_action": "Isolate the source host generating this flow and conduct a full packet capture review to confirm whether abnormal TCP flag combinations represent active scanning or a crafted-packet attack."
     },
     "audit": {
       "L1_schema": true,
@@ -94,24 +47,71 @@
     }
   },
   {
-    "case": "TP-Bot",
-    "true_label": "Bot",
+    "case": "TP-DoS Hulk",
+    "true_label": "DoS Hulk",
     "p_attack": 1.0,
-    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=8080, SHAP contribution=+0.0925\n- ACK Flag Count: value=8, SHAP contribution=+0.0333\n- Bwd Init Win Bytes: value=237, SHAP contribution=+0.0275\n- RST Flag Count: value=0, SHAP contribution=+0.0270\n- PSH Flag Count: value=2, SHAP contribution=+0.0239\n- SYN Flag Count: value=2, SHAP contribution=+0.0229\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Bwd Packet Length Std: value=1758, SHAP contribution=+0.0693\n- Packet Length Std: value=1424, SHAP contribution=+0.0446\n- Bwd Packet Length Mean: value=1656, SHAP contribution=+0.0407\n- RST Flag Count: value=2, SHAP contribution=+0.0385\n- Packet Length Variance: value=2.028e+06, SHAP contribution=+0.0362\n- SYN Flag Count: value=3, SHAP contribution=+0.0330\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
     "report": {
       "verdict": "ATTACK",
       "confidence_band": "high confidence",
       "evidence": [
         {
-          "feature": "Dst Port",
+          "feature": "RST Flag Count",
           "direction": "raises_suspicion"
         },
         {
-          "feature": "ACK Flag Count",
+          "feature": "SYN Flag Count",
           "direction": "raises_suspicion"
         },
         {
-          "feature": "Bwd Init Win Bytes",
+          "feature": "Bwd Packet Length Std",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Variance",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The flow exhibits several strongly suspicious characteristics. An elevated SYN Flag Count combined with a notable RST Flag Count suggests abnormal connection setup and teardown behavior, consistent with scanning or connection abuse. Additionally, very high values for Bwd Packet Length Std, Bwd Packet Length Mean, Packet Length Std, and Packet Length Variance indicate highly irregular backward packet sizing \u2014 atypical of normal application traffic. Together, these features paint a picture of anomalous, likely adversarial network activity. The model assigns maximum attack probability, and all top contributing features push in the same direction, leaving little ambiguity.",
+      "recommended_action": "Isolate the source host involved in this flow and conduct a full review of its recent connection history to determine the scope of potentially malicious activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TP-DDoS",
+    "true_label": "DDoS",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Bwd Packet Length Std: value=2179, SHAP contribution=+0.0648\n- Packet Length Std: value=1727, SHAP contribution=+0.0504\n- Bwd Packet Length Mean: value=1932, SHAP contribution=+0.0442\n- RST Flag Count: value=1, SHAP contribution=+0.0440\n- Packet Length Variance: value=2.982e+06, SHAP contribution=+0.0432\n- Bwd Packet Length Max: value=4380, SHAP contribution=+0.0344\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
           "direction": "raises_suspicion"
         },
         {
@@ -119,16 +119,110 @@
           "direction": "raises_suspicion"
         },
         {
-          "feature": "PSH Flag Count",
+          "feature": "Packet Length Variance",
           "direction": "raises_suspicion"
         },
         {
-          "feature": "SYN Flag Count",
+          "feature": "Bwd Packet Length Max",
           "direction": "raises_suspicion"
         }
       ],
-      "explanation": "The model flags this flow as an attack with high confidence (P=1.000). The strongest signal is Dst Port, which is the top contributor. ACK Flag Count and PSH Flag Count suggest active data exchange, while SYN Flag Count indicates connection establishment activity. Bwd Init Win Bytes at a low value may reflect atypical receiver window sizing, which can be associated with non-standard or probing behavior. RST Flag Count of zero means the connection was not cleanly rejected, suggesting it may have proceeded. Taken together, the flag combination and destination port pattern are consistent with suspicious or malicious traffic, though payload-level confirmation is advised.",
-      "recommended_action": "Isolate the host involved in this flow and capture full packet data on the flagged destination port for deeper payload inspection by a senior analyst."
+      "explanation": "The model flags this flow as an attack with high confidence (P=1.000). The dominant signals are unusually high backward packet size metrics \u2014 Bwd Packet Length Std, Bwd Packet Length Mean, and Bwd Packet Length Max \u2014 indicating large, irregular data transfers in the server-to-client direction. Elevated Packet Length Std and Packet Length Variance further confirm highly irregular packet sizing across the flow, inconsistent with normal traffic patterns. The presence of an RST Flag Count of 1 suggests an abrupt connection termination, which may indicate scanning, exploitation, or data exfiltration activity. All top features collectively point to anomalous flow behavior warranting immediate investigation.",
+      "recommended_action": "Isolate the source host associated with this flow and capture full packet data for forensic review to determine the nature and scope of the anomalous backward traffic."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TP-DoS GoldenEye",
+    "true_label": "DoS GoldenEye",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Bwd Packet Length Std: value=4057, SHAP contribution=+0.0950\n- Packet Length Std: value=2315, SHAP contribution=+0.0482\n- Packet Length Variance: value=5.362e+06, SHAP contribution=+0.0450\n- Bwd Packet Length Mean: value=1939, SHAP contribution=+0.0426\n- Bwd Packet Length Max: value=1.014e+04, SHAP contribution=+0.0350\n- Packet Length Max: value=1.014e+04, SHAP contribution=+0.0304\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Variance",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Max",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow with maximum attack probability. All top contributing features relate to abnormally large and highly variable packet sizes in the backward direction. Elevated values for Bwd Packet Length Std, Bwd Packet Length Mean, and Bwd Packet Length Max indicate the server is returning unusually large, irregular responses. Similarly, Packet Length Std, Packet Length Variance, and Packet Length Max reflect high overall size dispersion across the flow. This pattern is consistent with large data transfers or exfiltration, though the specific attack type cannot be confirmed from features alone. Human review is warranted.",
+      "recommended_action": "Isolate the host involved in this flow and capture full packet data for forensic review to determine whether unauthorized data exfiltration or another large-payload attack is occurring."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TP-DoS slowloris",
+    "true_label": "DoS slowloris",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Down/Up Ratio: value=0.1875, SHAP contribution=+0.0291\n- Fwd PSH Flags: value=11, SHAP contribution=+0.0284\n- Bwd IAT Mean: value=5.131e+07, SHAP contribution=+0.0274\n- SYN Flag Count: value=5, SHAP contribution=+0.0266\n- Dst Port: value=80, SHAP contribution=+0.0263\n- Fwd Packet/Bulk Avg: value=5, SHAP contribution=+0.0246\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Fwd PSH Flags",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Down/Up Ratio",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd IAT Mean",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Fwd Packet/Bulk Avg",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The flow exhibits several high-suspicion characteristics. An elevated SYN Flag Count suggests repeated connection attempts consistent with scanning or a SYN-based attack. A high Fwd PSH Flags value indicates aggressive data pushing from the sender. The low Down/Up Ratio shows the destination is returning very little data relative to what was sent, a pattern common in exploitation or denial-of-service attempts. The large Bwd IAT Mean suggests the server is slow or unresponsive. Fwd Packet/Bulk Avg indicates bulk-style forward transmission. Traffic is directed at Dst Port 80, a commonly targeted service. Collectively, these features strongly indicate an active attack against a web-facing service.",
+      "recommended_action": "Immediately isolate or apply an ACL block on the source of this flow and escalate to the incident response team for full packet capture review on the affected Dst Port 80 service."
     },
     "audit": {
       "L1_schema": true,
@@ -174,8 +268,8 @@
           "direction": "raises_suspicion"
         }
       ],
-      "explanation": "The flow is directed at Dst Port 21 (FTP), which is a high-risk, plaintext protocol commonly targeted for credential theft and unauthorized file transfer. Elevated Fwd PSH Flags (7) and PSH Flag Count (14) indicate aggressive, push-heavy data transmission atypical of normal FTP control sessions. SYN Flag Count of 2 suggests possible connection probing or retries. Bwd Packet Length Max of 34 is consistent with short server responses (e.g., banner or error replies), while Total Length of Fwd Packet at 120 suggests a modest but structured forward data volume. Taken together, the model assigns maximum attack probability to this flow.",
-      "recommended_action": "Isolate the source host immediately and capture full packet data for the flagged FTP session to determine whether unauthorized authentication attempts or file transfers occurred."
+      "explanation": "The flow targets Dst Port 21 (FTP), which is a commonly abused plaintext protocol. Elevated Fwd PSH Flags (7) and PSH Flag Count (14) indicate aggressive, push-heavy data transmission atypical of normal FTP control sessions. SYN Flag Count of 2 suggests connection setup activity consistent with active session initiation or scanning. Bwd Packet Length Max of 34 is consistent with short server responses (e.g., FTP banners or error codes), while Total Length of Fwd Packet of 120 reflects a modest but non-trivial forward data volume. Together, these features strongly indicate malicious activity targeting an FTP service.",
+      "recommended_action": "Isolate the source host immediately and review FTP server logs for authentication attempts, command sequences, and any data transfer activity associated with this flow."
     },
     "audit": {
       "L1_schema": true,
@@ -188,7 +282,242 @@
     }
   },
   {
-    "case": "TP-borderline",
+    "case": "TP-SSH-Patator",
+    "true_label": "SSH-Patator",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=22, SHAP contribution=+0.1651\n- Fwd PSH Flags: value=16, SHAP contribution=+0.0440\n- PSH Flag Count: value=31, SHAP contribution=+0.0332\n- Fwd Act Data Pkts: value=16, SHAP contribution=+0.0234\n- SYN Flag Count: value=2, SHAP contribution=+0.0227\n- FWD Init Win Bytes: value=2.92e+04, SHAP contribution=+0.0217\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Fwd PSH Flags",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "PSH Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Fwd Act Data Pkts",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The flow is classified as an attack with high confidence (P=1.000). The strongest signal is Dst Port, consistent with activity targeting a well-known remote-access service. Elevated Fwd PSH Flags and PSH Flag Count indicate aggressive, repeated data-push behavior atypical of normal interactive sessions. Fwd Act Data Pkts shows a notable volume of forward data packets, suggesting active data transmission rather than passive browsing. SYN Flag Count reflects connection initiation activity. FWD Init Win Bytes falls within a range that the model associates with attack traffic. All features collectively point to a deliberate, sustained offensive flow rather than benign use.",
+      "recommended_action": "Isolate the source host immediately and review authentication logs associated with the flagged flow for signs of unauthorized access or brute-force attempts."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TP-DoS Slowhttptest",
+    "true_label": "DoS Slowhttptest",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0464\n- ACK Flag Count: value=1, SHAP contribution=+0.0307\n- Subflow Bwd Bytes: value=0, SHAP contribution=+0.0285\n- Flow Duration: value=93, SHAP contribution=+0.0261\n- Bwd Header Length: value=20, SHAP contribution=+0.0213\n- Packet Length Min: value=0, SHAP contribution=+0.0205\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Subflow Bwd Bytes",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow Duration",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Packet Length Min",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Header Length",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with high confidence (P=1.000). Key indicators include a RST Flag Count of 1 paired with an ACK Flag Count of 1, suggesting an abrupt, potentially crafted connection teardown. Subflow Bwd Bytes of 0 indicates no data was returned from the destination, consistent with a probe or scan. The very short Flow Duration of 93 (units) and a Packet Length Min of 0 further suggest minimal or empty packets typical of reconnaissance or connection-testing activity. Bwd Header Length of 20 is consistent with a bare response header and no payload. Collectively, these features point to a short-lived, one-sided flow with abnormal flag usage.",
+      "recommended_action": "Isolate the source host associated with this flow and review its recent connection history for additional short-duration, zero-payload flows that may indicate an ongoing scan or reconnaissance campaign."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TP-Bot",
+    "true_label": "Bot",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=8080, SHAP contribution=+0.0925\n- ACK Flag Count: value=8, SHAP contribution=+0.0333\n- Bwd Init Win Bytes: value=237, SHAP contribution=+0.0275\n- RST Flag Count: value=0, SHAP contribution=+0.0270\n- PSH Flag Count: value=2, SHAP contribution=+0.0239\n- SYN Flag Count: value=2, SHAP contribution=+0.0229\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Init Win Bytes",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "PSH Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with high confidence (P=1.000). The strongest signal is Dst Port, which is the top contributor. The combination of ACK Flag Count, SYN Flag Count, and PSH Flag Count suggests an active, data-carrying session with a full handshake, consistent with established malicious communication rather than a simple scan. Bwd Init Win Bytes at a low value may indicate atypical receiver window sizing, which can be associated with non-standard or adversarial clients. RST Flag Count at zero slightly lowers suspicion by ruling out abrupt teardown behavior, but overall the feature profile strongly supports a malicious classification.",
+      "recommended_action": "Isolate the host generating this flow and capture full packet data on the flagged destination port for deeper forensic inspection by a senior analyst."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TP-Web Attack - Brute Force",
+    "true_label": "Web Attack - Brute Force",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Fwd PSH Flags: value=101, SHAP contribution=+0.0802\n- Fwd Act Data Pkts: value=101, SHAP contribution=+0.0619\n- PSH Flag Count: value=202, SHAP contribution=+0.0431\n- Down/Up Ratio: value=0.5147, SHAP contribution=+0.0396\n- Fwd Header Length: value=6536, SHAP contribution=+0.0274\n- Dst Port: value=80, SHAP contribution=+0.0263\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "Fwd PSH Flags",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "PSH Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Fwd Act Data Pkts",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Down/Up Ratio",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Fwd Header Length",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow with high confidence as an attack. Fwd PSH Flags and PSH Flag Count are both abnormally elevated, indicating a sustained, aggressive push of data from the source \u2014 consistent with data exfiltration or flood-style activity. Fwd Act Data Pkts reinforces that a large number of forward packets carried actual data payloads. The Down/Up Ratio below 1 suggests the destination is responding less than the source is sending, atypical of normal request-response traffic. Fwd Header Length is large, consistent with high packet volume. Dst Port 80 may be used to blend into normal web traffic. Collectively, these features strongly indicate malicious outbound activity.",
+      "recommended_action": "Isolate the source host immediately and capture a full packet trace of its active connections for deeper forensic analysis."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-1",
+    "true_label": "BENIGN",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Src Port: value=5.403e+04, SHAP contribution=-0.1371\n- RST Flag Count: value=1, SHAP contribution=+0.0451\n- Dst Port: value=8089, SHAP contribution=-0.0286\n- ACK Flag Count: value=1, SHAP contribution=+0.0258\n- SYN Flag Count: value=1, SHAP contribution=+0.0210\n- Flow Packets/s: value=6.897e+04, SHAP contribution=-0.0197\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flagged this flow as a potential attack, but confidence is low (P=0.50). The presence of SYN, ACK, and RST Flag Count each contribute positively toward suspicion, which may suggest an abnormal or aborted connection sequence. However, several features work against this assessment: Src Port indicates an ephemeral source port typical of normal client traffic, Dst Port is associated with a recognized service, and Flow Packets/s is high but not conclusive on its own. Overall, the evidence is ambiguous and does not clearly confirm malicious intent. Human review is warranted before escalation.",
+      "recommended_action": "Pull the full session logs for this flow and verify whether the SYN-ACK-RST sequence represents a legitimate connection teardown or an anomalous pattern requiring escalation."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-2",
     "true_label": "PortScan",
     "p_attack": 0.5,
     "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=1058, SHAP contribution=-0.0738\n- RST Flag Count: value=1, SHAP contribution=+0.0462\n- Flow IAT Mean: value=19, SHAP contribution=-0.0393\n- Flow IAT Min: value=19, SHAP contribution=-0.0295\n- Flow Packets/s: value=1.053e+05, SHAP contribution=-0.0266\n- Src Port: value=4.678e+04, SHAP contribution=-0.0258\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
@@ -221,8 +550,8 @@
           "direction": "lowers_suspicion"
         }
       ],
-      "explanation": "The model flags this flow as a potential attack, but calibrated probability sits at exactly 0.50, making this genuinely ambiguous. The only feature raising suspicion is RST Flag Count (value=1), which may indicate an abrupt connection teardown. However, the majority of features \u2014 Dst Port, Flow IAT Mean, Flow IAT Min, Flow Packets/s, and Src Port \u2014 all pull the score toward benign. The inter-arrival time values suggest a relatively steady, low-jitter flow rather than a scan or flood pattern. Overall, the evidence is mixed and does not strongly support a malicious classification. Human review is warranted before any action is taken.",
-      "recommended_action": "Pull the full session logs for this flow and review the context around the RST Flag Count to determine whether the connection reset was initiated legitimately or indicates unexpected termination behavior."
+      "explanation": "The model flags this flow as a potential attack, but calibrated probability sits at exactly 0.50, making this genuinely ambiguous. The only feature raising suspicion is RST Flag Count (value=1), which may indicate an abrupt connection teardown. However, the majority of features \u2014 Dst Port, Flow IAT Mean, Flow IAT Min, Flow Packets/s, and Src Port \u2014 all pull toward benign. The inter-arrival time values suggest a relatively steady, low-volume flow rather than aggressive scanning or flooding behavior. Overall, the evidence is mixed and does not strongly support a malicious classification. Human review is warranted before any action is taken.",
+      "recommended_action": "Pull the full session logs for this flow and verify whether the RST Flag Count corresponds to a legitimate connection reset or an anomalous teardown pattern before escalating or closing the alert."
     },
     "audit": {
       "L1_schema": true,
@@ -235,7 +564,383 @@
     }
   },
   {
-    "case": "FP-or-most-suspicious-benign",
+    "case": "borderline-3",
+    "true_label": "BENIGN",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Src Port: value=6.047e+04, SHAP contribution=-0.1388\n- RST Flag Count: value=1, SHAP contribution=+0.0448\n- Dst Port: value=5666, SHAP contribution=-0.0398\n- ACK Flag Count: value=1, SHAP contribution=+0.0243\n- SYN Flag Count: value=1, SHAP contribution=+0.0221\n- Flow IAT Mean: value=28, SHAP contribution=-0.0196\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as a potential attack at 50% confidence, making this genuinely ambiguous. The presence of SYN, ACK, and RST Flag Count each contribute positively toward suspicion, which may suggest an abnormal or aborted connection handshake. However, several features lower suspicion: Src Port is a high ephemeral port (consistent with normal client behavior), Dst Port is associated with a known monitoring service, and Flow IAT Mean is low, suggesting a short, unremarkable flow. The evidence is mixed and does not clearly indicate malicious activity. Human review is warranted before any action is taken.",
+      "recommended_action": "Pull the full session logs for this flow and verify whether the RST termination and flag sequence are consistent with legitimate monitoring traffic or represent an anomalous connection attempt."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-4",
+    "true_label": "PortScan",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=625, SHAP contribution=-0.0910\n- RST Flag Count: value=1, SHAP contribution=+0.0465\n- Src Port: value=4.842e+04, SHAP contribution=-0.0442\n- Flow IAT Mean: value=18, SHAP contribution=-0.0351\n- ACK Flag Count: value=1, SHAP contribution=+0.0262\n- Fwd Packets/s: value=5.556e+04, SHAP contribution=-0.0252\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Packets/s",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as ATTACK at only 50% probability, making this a borderline case. RST Flag Count and ACK Flag Count modestly raise suspicion, potentially indicating an abnormal connection teardown or probing behavior. However, several features push against an attack classification: Dst Port, Src Port, Flow IAT Mean, and Fwd Packets/s all lower suspicion. The high Fwd Packets/s value and low Flow IAT Mean suggest a fast, short-lived flow, which could be benign. Overall, the evidence is mixed and ambiguous. Human review is warranted before any action is taken.",
+      "recommended_action": "Review the full session logs associated with this flow, focusing on the RST flag behavior and connection context, to determine whether the teardown pattern is consistent with legitimate application traffic or indicative of scanning/probing activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-5",
+    "true_label": "BENIGN",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Src Port: value=4.575e+04, SHAP contribution=-0.1516\n- RST Flag Count: value=1, SHAP contribution=+0.0417\n- ACK Flag Count: value=1, SHAP contribution=+0.0242\n- Fwd Seg Size Min: value=24, SHAP contribution=-0.0214\n- Fwd Header Length: value=24, SHAP contribution=-0.0198\n- SYN Flag Count: value=1, SHAP contribution=+0.0179\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Seg Size Min",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Header Length",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as a potential attack at 50% probability \u2014 a borderline result requiring human review. The presence of RST Flag Count, ACK Flag Count, and SYN Flag Count each nudge the model toward an attack verdict, which may suggest abnormal TCP handshake or teardown behavior. However, Src Port, Fwd Seg Size Min, and Fwd Header Length all push against that assessment, indicating characteristics more consistent with a normal ephemeral client connection. The evidence is genuinely ambiguous; no single feature is strongly decisive. This flow should not be acted upon automatically.",
+      "recommended_action": "Pull the full session logs for this flow and have a senior analyst manually inspect the TCP flag sequence and connection lifecycle for anomalies before taking any blocking action."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-6",
+    "true_label": "BENIGN",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=6025, SHAP contribution=-0.0803\n- Src Port: value=4.245e+04, SHAP contribution=-0.0605\n- RST Flag Count: value=1, SHAP contribution=+0.0468\n- Flow IAT Mean: value=18, SHAP contribution=-0.0297\n- ACK Flag Count: value=1, SHAP contribution=+0.0254\n- SYN Flag Count: value=1, SHAP contribution=+0.0204\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as a potential attack at 50% probability \u2014 a borderline result requiring human review. On the suspicious side, the combination of SYN Flag Count, ACK Flag Count, and RST Flag Count each being 1 may suggest an incomplete or aborted connection, consistent with scanning or probing behavior. However, several features lower suspicion: Dst Port and Src Port values push the model toward benign, and Flow IAT Mean is low but not anomalous. Overall, the evidence is ambiguous and no single feature is strongly indicative of malicious activity. Human review is warranted before escalation.",
+      "recommended_action": "Pull the full session logs for this flow and verify whether the RST was initiated by the client or server to determine if the connection termination pattern is consistent with legitimate behavior or a scan/probe."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-7",
+    "true_label": "BENIGN",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Src Port: value=4.575e+04, SHAP contribution=-0.1566\n- Dst Port: value=4005, SHAP contribution=-0.0499\n- RST Flag Count: value=1, SHAP contribution=+0.0443\n- ACK Flag Count: value=1, SHAP contribution=+0.0247\n- SYN Flag Count: value=1, SHAP contribution=+0.0218\n- Fwd Header Length: value=24, SHAP contribution=-0.0216\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Header Length",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flagged this flow as a potential attack at 50% probability \u2014 a borderline result requiring human review. The presence of SYN, ACK, and RST Flag Count each contribute positively toward an attack classification, which may suggest an abnormal or aborted connection sequence. However, Src Port, Dst Port, and Fwd Header Length all lower suspicion, pulling the score back toward benign. The evidence is genuinely ambiguous: the flag combination could reflect a legitimate connection teardown or a scan/probe. No single feature is strongly decisive. Manual inspection of the full session context is warranted before escalating.",
+      "recommended_action": "Pull the full session logs for this flow and verify whether the SYN-ACK-RST flag sequence corresponds to a legitimate connection teardown or an anomalous pattern such as a port scan or probe."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-8",
+    "true_label": "PortScan",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=340, SHAP contribution=-0.1075\n- Src Port: value=5.155e+04, SHAP contribution=-0.0619\n- RST Flag Count: value=1, SHAP contribution=+0.0500\n- ACK Flag Count: value=1, SHAP contribution=+0.0264\n- Flow IAT Mean: value=29, SHAP contribution=-0.0237\n- Fwd Packets/s: value=3.448e+04, SHAP contribution=-0.0227\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Packets/s",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as a potential attack, but calibrated probability sits at exactly 0.50, making this highly ambiguous. RST Flag Count and ACK Flag Count modestly raise suspicion, which could indicate abnormal connection teardown or scanning behavior. However, several features actively lower suspicion: Dst Port, Src Port, Flow IAT Mean, and Fwd Packets/s all push against an attack classification. The evidence is mixed and no single feature strongly dominates. This flow does not present a clear attack signature and requires human review before any action is taken.",
+      "recommended_action": "Pull the full session logs for this flow and have a senior analyst review the flag sequence and connection lifecycle to determine whether the RST/ACK pattern reflects legitimate teardown or anomalous behavior."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-9",
+    "true_label": "PortScan",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=1.5e+04, SHAP contribution=-0.1019\n- RST Flag Count: value=1, SHAP contribution=+0.0458\n- Flow IAT Mean: value=22, SHAP contribution=-0.0360\n- Flow Packets/s: value=9.091e+04, SHAP contribution=-0.0280\n- Flow IAT Min: value=22, SHAP contribution=-0.0260\n- ACK Flag Count: value=1, SHAP contribution=+0.0249\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Min",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as a potential attack at 50% probability \u2014 effectively a coin flip. RST Flag Count and ACK Flag Count both nudge the model toward attack, which can indicate abnormal connection teardown or probing behavior. However, several features push strongly against that conclusion: Dst Port, Flow IAT Mean, Flow IAT Min, and Flow Packets/s all lower suspicion. The inter-arrival timing and packet rate appear consistent with more routine traffic patterns. Overall, the evidence is ambiguous and the model's low confidence reflects genuine uncertainty. Human review is warranted before any escalation or blocking action.",
+      "recommended_action": "Pull the full session logs for this flow and manually inspect the connection lifecycle \u2014 particularly the RST flag context \u2014 to determine whether the teardown pattern is anomalous or expected for this destination."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "borderline-10",
+    "true_label": "BENIGN",
+    "p_attack": 0.5,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 0.500\nRequired confidence_band (use exactly this): uncertain - needs review\nTop contributing flow features (SHAP, exact):\n- Src Port: value=3.404e+04, SHAP contribution=-0.1333\n- RST Flag Count: value=1, SHAP contribution=+0.0459\n- Dst Port: value=6002, SHAP contribution=-0.0294\n- ACK Flag Count: value=1, SHAP contribution=+0.0260\n- SYN Flag Count: value=1, SHAP contribution=+0.0209\n- Bwd Header Length: value=20, SHAP contribution=+0.0162\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "uncertain - needs review",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Header Length",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as a potential attack at 50% probability \u2014 a borderline result requiring human review. The combination of SYN, ACK, and RST Flag Count each being present in a single flow may suggest an abnormal or aborted connection sequence, which can be consistent with scanning or probing behavior. Bwd Header Length also nudges toward suspicion. However, Src Port and Dst Port both reduce suspicion, pulling the score down significantly. Overall, the evidence is ambiguous: the flag pattern is worth investigating, but the port characteristics argue against a clear attack. Do not conclude either way without further context.",
+      "recommended_action": "Pull the full session logs for this flow and review the sequence of flag transitions to determine whether the SYN/ACK/RST pattern reflects a legitimate aborted connection or deliberate probing activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-1",
     "true_label": "BENIGN",
     "p_attack": 1.0,
     "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0549\n- ACK Flag Count: value=1, SHAP contribution=+0.0311\n- SYN Flag Count: value=1, SHAP contribution=+0.0254\n- Dst Port: value=6667, SHAP contribution=-0.0245\n- Flow IAT Max: value=38, SHAP contribution=+0.0244\n- Bwd Header Length: value=20, SHAP contribution=+0.0195\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
@@ -268,8 +973,8 @@
           "direction": "lowers_suspicion"
         }
       ],
-      "explanation": "The model flags this flow as an attack with very high confidence. The combination of RST Flag Count, ACK Flag Count, and SYN Flag Count all being present in a single flow is consistent with abnormal TCP handshake behavior, such as scanning or session manipulation. Flow IAT Max at a low value suggests rapid, tightly timed packet bursts atypical of normal traffic. Bwd Header Length also contributes positively to suspicion. Dst Port slightly lowers suspicion as it may correspond to a known service, but this alone does not override the other indicators. Overall, the flag combination pattern is the primary driver of the high-confidence attack verdict.",
-      "recommended_action": "Isolate the source host associated with this flow and conduct a full packet capture review to confirm malicious TCP flag manipulation or scanning activity."
+      "explanation": "The model flags this flow as an attack with very high confidence. The combination of RST Flag Count, ACK Flag Count, and SYN Flag Count all being present in a single short flow is consistent with abnormal TCP handshake behavior, such as scanning or session manipulation. Flow IAT Max at a low value suggests a rapid, tightly timed exchange rather than normal interactive traffic. Bwd Header Length also contributes positively to suspicion. Dst Port slightly lowers suspicion but does not override the other signals. Overall, the flag combination pattern is the primary driver of this verdict.",
+      "recommended_action": "Isolate the source host and review full session logs for the flagged flow to determine whether a TCP-based scan or connection abuse is underway."
     },
     "audit": {
       "L1_schema": true,
@@ -282,7 +987,900 @@
     }
   },
   {
-    "case": "TN-clean",
+    "case": "suspicious-benign-2",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0559\n- ACK Flag Count: value=1, SHAP contribution=+0.0323\n- Dst Port: value=3580, SHAP contribution=-0.0290\n- SYN Flag Count: value=1, SHAP contribution=+0.0259\n- Flow IAT Max: value=43, SHAP contribution=+0.0205\n- FWD Init Win Bytes: value=1024, SHAP contribution=+0.0200\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with very high confidence. The combination of RST Flag Count, SYN Flag Count, and ACK Flag Count all being present in a single short flow is consistent with abnormal TCP handshake behavior, such as a scan or connection probe. FWD Init Win Bytes at a notably small value may indicate a crafted or non-standard TCP session. Flow IAT Max being low suggests a rapid, automated interaction. Dst Port provides a slight mitigating signal but does not outweigh the other indicators. Overall, the flag pattern and window size are the primary drivers of suspicion.",
+      "recommended_action": "Isolate the source host associated with this flow and review its recent connection history for additional anomalous TCP flag patterns or scanning behavior."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-3",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0559\n- ACK Flag Count: value=1, SHAP contribution=+0.0322\n- Dst Port: value=3945, SHAP contribution=-0.0283\n- SYN Flag Count: value=1, SHAP contribution=+0.0259\n- Flow IAT Max: value=45, SHAP contribution=+0.0220\n- FWD Init Win Bytes: value=1024, SHAP contribution=+0.0200\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with very high confidence. The combination of RST Flag Count, SYN Flag Count, and ACK Flag Count each being present (value=1) is consistent with abnormal TCP handshake behavior, such as a scan or connection teardown anomaly. A low FWD Init Win Bytes value (1024) suggests a non-standard or crafted TCP window size. Flow IAT Max of 45 contributes positively to suspicion, indicating timing patterns atypical of normal traffic. Dst Port slightly lowers suspicion as it is a non-standard port with less inherent risk weighting, but does not override the other signals. Overall evidence strongly supports malicious activity.",
+      "recommended_action": "Isolate the source host associated with this flow and conduct a full packet capture review focused on the TCP flag sequence and window size anomalies identified by RST Flag Count, SYN Flag Count, and FWD Init Win Bytes."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-4",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- Src Port: value=4.55e+04, SHAP contribution=-0.0626\n- RST Flag Count: value=1, SHAP contribution=+0.0526\n- Flow Duration: value=33, SHAP contribution=+0.0379\n- Flow IAT Max: value=33, SHAP contribution=+0.0367\n- Flow Packets/s: value=6.061e+04, SHAP contribution=+0.0361\n- Bwd Packets/s: value=3.03e+04, SHAP contribution=+0.0328\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "Flow Duration",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Packets/s",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The flow exhibits characteristics strongly associated with malicious activity. An extremely short Flow Duration combined with very high Flow Packets/s and Bwd Packets/s indicates a rapid, high-volume burst of traffic \u2014 consistent with a scanning or denial-of-service pattern. The elevated RST Flag Count suggests abrupt connection teardowns, which is atypical of normal sessions. Flow IAT Max aligns with the short duration, reinforcing the burst-like nature of the flow. The Src Port value slightly lowers suspicion as it falls in the ephemeral range, which is common in legitimate traffic, but does not outweigh the other indicators. Overall, the combination of features strongly supports a malicious classification.",
+      "recommended_action": "Isolate the source host associated with this flow and conduct a full packet capture review to determine the scope and target of the suspected burst/scan activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-5",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0557\n- ACK Flag Count: value=1, SHAP contribution=+0.0320\n- SYN Flag Count: value=1, SHAP contribution=+0.0259\n- Dst Port: value=1063, SHAP contribution=-0.0245\n- Flow IAT Max: value=54, SHAP contribution=+0.0233\n- Src Port: value=5.347e+04, SHAP contribution=-0.0198\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with maximum confidence. The combination of RST Flag Count, ACK Flag Count, and SYN Flag Count all being present in a single short flow is the strongest signal \u2014 this flag combination is atypical for normal session establishment and is consistent with scanning or connection manipulation behavior. Flow IAT Max of 54 further raises suspicion, suggesting an abnormally timed flow. Dst Port and Src Port contribute negatively (slightly lowering suspicion), indicating those port values alone are not inherently malicious. Overall, the flag pattern is the dominant concern; port values are ambiguous and do not exonerate the flow.",
+      "recommended_action": "Isolate the source host associated with this flow and review full session logs for additional anomalous flag combinations or repeated connection attempts to other destinations."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-6",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0549\n- ACK Flag Count: value=1, SHAP contribution=+0.0306\n- SYN Flag Count: value=1, SHAP contribution=+0.0251\n- Flow Duration: value=27, SHAP contribution=+0.0244\n- Flow IAT Mean: value=27, SHAP contribution=+0.0211\n- Flow IAT Max: value=27, SHAP contribution=+0.0207\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow Duration",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The model assigns a near-certain attack probability. The flow exhibits a combination of SYN Flag Count, ACK Flag Count, and RST Flag Count each set to 1, suggesting an abnormal or abruptly terminated TCP handshake sequence. Flow Duration, Flow IAT Mean, and Flow IAT Max are all extremely low (value=27), indicating a very short-lived flow with minimal inter-arrival spacing. Together, these features are consistent with a rapid, potentially scanning or probing connection that is forcibly reset \u2014 a pattern the model associates strongly with malicious activity.",
+      "recommended_action": "Isolate the source host associated with this flow and review its recent connection history for additional short-duration, RST-terminated flows that may indicate scanning or probing activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-7",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0558\n- ACK Flag Count: value=1, SHAP contribution=+0.0311\n- SYN Flag Count: value=1, SHAP contribution=+0.0258\n- FWD Init Win Bytes: value=1024, SHAP contribution=+0.0212\n- Bwd Header Length: value=20, SHAP contribution=+0.0208\n- Dst Port: value=4.151e+04, SHAP contribution=-0.0203\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Header Length",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with very high confidence. The co-presence of RST Flag Count, SYN Flag Count, and ACK Flag Count \u2014 each equal to 1 \u2014 suggests an abnormal TCP handshake pattern inconsistent with normal session establishment. A low FWD Init Win Bytes value of 1024 is atypical and may indicate crafted or probing traffic. Bwd Header Length of 20 contributes further suspicion, consistent with minimal or anomalous response headers. The only mitigating signal is Dst Port, which slightly lowers suspicion, possibly indicating a less commonly targeted port. Overall, the combination of flag and window anomalies strongly supports a malicious classification.",
+      "recommended_action": "Isolate the source host associated with this flow and conduct a full packet capture review to confirm the nature of the TCP flag anomalies before allowing further network activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-8",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0555\n- ACK Flag Count: value=1, SHAP contribution=+0.0303\n- SYN Flag Count: value=1, SHAP contribution=+0.0254\n- Flow IAT Max: value=12, SHAP contribution=+0.0250\n- Bwd Header Length: value=20, SHAP contribution=+0.0211\n- Dst Port: value=8181, SHAP contribution=-0.0197\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Header Length",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with very high confidence. The co-presence of RST Flag Count, SYN Flag Count, and ACK Flag Count each equal to 1 suggests abnormal TCP flag combinations consistent with scanning or connection manipulation behavior. Flow IAT Max of 12 indicates a very short inter-arrival time, which is characteristic of automated or probing traffic. Bwd Header Length of 20 contributes further suspicion, suggesting minimal backward payload, typical of incomplete or crafted connections. The Dst Port value slightly lowers suspicion, as it is a less common target, but does not outweigh the other indicators.",
+      "recommended_action": "Isolate the source host associated with this flow and conduct a full packet capture review to confirm the nature of the TCP flag anomalies before allowing further network activity."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-9",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0551\n- ACK Flag Count: value=1, SHAP contribution=+0.0308\n- Dst Port: value=711, SHAP contribution=-0.0280\n- SYN Flag Count: value=1, SHAP contribution=+0.0255\n- Flow Duration: value=34, SHAP contribution=+0.0238\n- Flow IAT Max: value=34, SHAP contribution=+0.0233\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow Duration",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with very high confidence. The combination of SYN Flag Count, ACK Flag Count, and RST Flag Count each equal to 1 is consistent with an aborted or probing TCP handshake \u2014 a pattern commonly seen in scanning or connection-reset activity. The very short Flow Duration (value=34) and matching Flow IAT Max (value=34) suggest a near-instantaneous, single-exchange flow with no sustained data transfer. Dst Port contributes negatively, slightly tempering suspicion. Overall, the TCP flag pattern and flow timing strongly support malicious intent, though the specific attack type remains ambiguous without further context.",
+      "recommended_action": "Isolate and inspect the source host's recent connection logs for additional short-duration flows with similar TCP flag combinations to determine whether a broader scan or intrusion attempt is underway."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "suspicious-benign-10",
+    "true_label": "BENIGN",
+    "p_attack": 1.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: ATTACK\nCalibrated P(attack): 1.000\nRequired confidence_band (use exactly this): high confidence\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=1, SHAP contribution=+0.0564\n- ACK Flag Count: value=1, SHAP contribution=+0.0328\n- SYN Flag Count: value=1, SHAP contribution=+0.0277\n- Flow IAT Max: value=45, SHAP contribution=+0.0201\n- FWD Init Win Bytes: value=1024, SHAP contribution=+0.0201\n- Bwd Header Length: value=20, SHAP contribution=+0.0198\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "ATTACK",
+      "confidence_band": "high confidence",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Max",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Bwd Header Length",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The model flags this flow as an attack with maximum confidence. The combination of RST Flag Count, SYN Flag Count, and ACK Flag Count all being present in a single short flow is consistent with abnormal TCP handshake behavior, such as a scan or connection probe that is immediately reset. FWD Init Win Bytes at a notably small value may indicate a crafted or non-standard session initiation. Flow IAT Max of 45 suggests a very brief, low-latency exchange atypical of normal sessions. Bwd Header Length contributes modestly. Taken together, these features strongly suggest malicious or anomalous TCP activity rather than legitimate traffic.",
+      "recommended_action": "Isolate the source host associated with this flow and review its recent connection history for additional scanning or probing activity across other destinations."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-1",
+    "true_label": "PortScan",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0672\n- Bwd Packet Length Std: value=0, SHAP contribution=-0.0330\n- Bwd Packet Length Mean: value=0, SHAP contribution=-0.0263\n- Packet Length Std: value=0, SHAP contribution=-0.0263\n- Bwd IAT Total: value=5.161e+06, SHAP contribution=-0.0249\n- Total Length of Bwd Packet: value=0, SHAP contribution=-0.0240\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd IAT Total",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Length of Bwd Packet",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. RST Flag Count of 0 indicates no abrupt connection teardowns. Bwd Packet Length Std, Bwd Packet Length Mean, Packet Length Std, and Total Length of Bwd Packet are all 0, suggesting minimal or no backward traffic \u2014 consistent with a simple, low-volume or one-sided flow rather than an active attack exchange. Bwd IAT Total shows a moderate inter-arrival time in the backward direction, further supporting normal, unhurried traffic behavior. No features raise suspicion. Evidence is consistent but note the near-zero backward traffic could warrant a brief sanity check.",
+      "recommended_action": "Verify the flow's source and destination context in the asset inventory to confirm the one-sided traffic pattern is expected for this host pair, then close the alert if consistent with normal behavior."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-2",
+    "true_label": "PortScan",
+    "p_attack": 0.05,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.050\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0695\n- Bwd Packet Length Std: value=0, SHAP contribution=-0.0327\n- Packet Length Std: value=0, SHAP contribution=-0.0255\n- Bwd Packet Length Mean: value=0, SHAP contribution=-0.0250\n- Packet Length Variance: value=0, SHAP contribution=-0.0237\n- Total Length of Bwd Packet: value=0, SHAP contribution=-0.0229\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Variance",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Length of Bwd Packet",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model assessed this flow as likely benign with a low attack probability of 5%. All top contributing features push strongly against an attack classification. A RST Flag Count of zero indicates no abrupt connection resets, which are commonly associated with scanning or evasion behavior. Zero values for Bwd Packet Length Std, Bwd Packet Length Mean, Packet Length Std, Packet Length Variance, and Total Length of Bwd Packet collectively suggest minimal or no backward traffic, consistent with a simple, low-volume, or one-sided flow. While the absence of backward traffic could warrant a second look, the overall feature profile does not indicate malicious activity.",
+      "recommended_action": "Review the flow's source and destination context (e.g., asset type, expected communication patterns) to confirm that the absence of backward traffic is normal for this host pair before closing the alert."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-3",
+    "true_label": "Infiltration",
+    "p_attack": 0.075,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.075\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Flow IAT Min: value=540, SHAP contribution=-0.0572\n- SYN Flag Count: value=0, SHAP contribution=-0.0432\n- Fwd Packets/s: value=1852, SHAP contribution=-0.0400\n- Fwd Header Length: value=20, SHAP contribution=-0.0348\n- Flow Duration: value=540, SHAP contribution=-0.0313\n- Flow Packets/s: value=3704, SHAP contribution=-0.0308\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "SYN Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Min",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Duration",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Header Length",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top SHAP features contribute negatively to attack probability, placing this flow firmly in benign territory (P(attack)=0.075). A SYN Flag Count of 0 indicates no SYN-based scanning or flood behavior. Flow IAT Min and Flow Duration of 540 suggest a short but regularly-timed flow, inconsistent with aggressive attack patterns. Fwd Packets/s and Flow Packets/s values, while moderately elevated, did not raise model suspicion. Fwd Header Length of 20 reflects standard header sizing. No single feature raises concern. Evidence is consistent but not conclusive \u2014 low-volume ambiguity remains.",
+      "recommended_action": "No immediate action required; archive the flow and monitor the source for any subsequent anomalous activity that may change the risk profile."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-4",
+    "true_label": "Web Attack - Brute Force",
+    "p_attack": 0.105,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.105\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Total Bwd packets: value=20, SHAP contribution=-0.0384\n- RST Flag Count: value=0, SHAP contribution=-0.0381\n- Bwd PSH Flags: value=14, SHAP contribution=-0.0342\n- Bwd Init Win Bytes: value=348, SHAP contribution=-0.0342\n- Bwd Packet Length Std: value=964.8, SHAP contribution=-0.0274\n- Bwd Header Length: value=648, SHAP contribution=-0.0262\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Bwd packets",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd PSH Flags",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Init Win Bytes",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Header Length",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model assessed this flow as likely benign with a low attack probability of ~10.5%. All top contributing features push toward benign. A zero RST Flag Count suggests a clean, stable connection without abrupt teardowns. The Total Bwd packets count, Bwd PSH Flags, Bwd Init Win Bytes, Bwd Packet Length Std, and Bwd Header Length values all contributed negatively to attack likelihood, consistent with normal bidirectional traffic patterns. No single feature raises notable suspicion. Residual uncertainty (10.5%) is low but non-negligible; the flow warrants a brief sanity check rather than immediate escalation.",
+      "recommended_action": "Correlate this flow against baseline traffic profiles for the involved endpoint to confirm the Bwd Packet Length Std and Bwd PSH Flags values fall within normal operating ranges before closing the alert."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-5",
+    "true_label": "PortScan",
+    "p_attack": 0.105,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.105\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=255, SHAP contribution=-0.1185\n- Flow IAT Mean: value=21, SHAP contribution=-0.0640\n- Src Port: value=4.104e+04, SHAP contribution=-0.0631\n- Flow Packets/s: value=9.524e+04, SHAP contribution=-0.0558\n- Bwd Packets/s: value=4.762e+04, SHAP contribution=-0.0494\n- Flow IAT Min: value=21, SHAP contribution=-0.0463\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Min",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model assessed this flow as likely benign with a low attack probability (~10.5%). All six top SHAP features contributed negatively to the attack score, meaning each one individually pushed the prediction toward benign. The Dst Port, Src Port, Flow IAT Mean, Flow IAT Min, Flow Packets/s, and Bwd Packets/s values are all consistent with normal traffic patterns as learned by the model. No single feature raised suspicion. Evidence is consistent but not conclusive \u2014 a low residual probability remains, so human review is warranted if the destination or context is sensitive.",
+      "recommended_action": "Verify the asset associated with the observed Dst Port value against the network's authorized service inventory to confirm no unauthorized service is exposed."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-6",
+    "true_label": "PortScan",
+    "p_attack": 0.115,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.115\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0623\n- Bwd Packet Length Std: value=0, SHAP contribution=-0.0312\n- Bwd Packet Length Mean: value=0, SHAP contribution=-0.0244\n- Total Length of Bwd Packet: value=0, SHAP contribution=-0.0235\n- Packet Length Variance: value=0, SHAP contribution=-0.0232\n- Packet Length Std: value=0, SHAP contribution=-0.0228\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Length of Bwd Packet",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Variance",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. RST Flag Count of 0 indicates no abrupt connection resets, which are commonly associated with scanning or evasion behavior. Bwd Packet Length Std, Bwd Packet Length Mean, and Total Length of Bwd Packet are all zero, suggesting little to no return traffic \u2014 consistent with a one-sided or incomplete session rather than an active attack exchange. Packet Length Variance and Packet Length Std are also zero, indicating uniform (likely minimal) packet sizing. Collectively, these features describe a low-activity, low-complexity flow. Evidence is consistent but the near-absence of backward traffic warrants a brief sanity check.",
+      "recommended_action": "Review the session context for this flow to confirm the absence of backward traffic is expected (e.g., a legitimate one-way probe or keepalive), and close the alert if no anomalous activity is found in surrounding flows."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-7",
+    "true_label": "PortScan",
+    "p_attack": 0.125,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.125\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Src Port: value=5.437e+04, SHAP contribution=-0.1146\n- Flow IAT Mean: value=17, SHAP contribution=-0.0670\n- Flow Packets/s: value=1.176e+05, SHAP contribution=-0.0557\n- Dst Port: value=3404, SHAP contribution=-0.0515\n- Bwd Packets/s: value=5.882e+04, SHAP contribution=-0.0495\n- Fwd Packets/s: value=5.882e+04, SHAP contribution=-0.0453\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Packets/s",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All six top SHAP features contribute negatively to the attack probability, collectively pushing the model toward a benign classification. The Src Port value is in the high ephemeral range, consistent with normal client-initiated traffic. Flow IAT Mean is low, suggesting a short, bursty but regular exchange rather than a slow or evasive pattern. Flow Packets/s, Fwd Packets/s, and Bwd Packets/s are elevated but symmetrical, which is more consistent with a legitimate high-throughput session than an attack. Dst Port also lowers suspicion. Overall, the evidence is consistent and coherent, though the relatively high packet rates warrant a brief sanity check.",
+      "recommended_action": "Verify the process or application associated with the Dst Port on the destination host to confirm it corresponds to an expected, authorized service."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-8",
+    "true_label": "PortScan",
+    "p_attack": 0.125,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.125\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Src Port: value=4.245e+04, SHAP contribution=-0.1248\n- Dst Port: value=2557, SHAP contribution=-0.0924\n- Flow IAT Mean: value=21, SHAP contribution=-0.0582\n- Flow Packets/s: value=9.524e+04, SHAP contribution=-0.0485\n- Flow IAT Min: value=21, SHAP contribution=-0.0425\n- Bwd Packets/s: value=4.762e+04, SHAP contribution=-0.0411\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Min",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packets/s",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push toward benign. Src Port and Dst Port values are consistent with normal ephemeral/application traffic patterns. Flow IAT Mean and Flow IAT Min indicate a low but steady inter-arrival timing, typical of routine sessions rather than bursts associated with attacks. Flow Packets/s and Bwd Packets/s are elevated but not anomalous in isolation; the bidirectional symmetry suggests normal request-response behavior. No single feature raises suspicion. Overall, the model assigns a low attack probability (0.125). Evidence is consistent but not conclusive \u2014 low-volume ambiguity remains.",
+      "recommended_action": "Verify the application or service associated with Dst Port against the asset inventory to confirm it is an expected, authorized service on the destination host."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-9",
+    "true_label": "PortScan",
+    "p_attack": 0.165,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.165\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=3017, SHAP contribution=-0.1158\n- Src Port: value=4.245e+04, SHAP contribution=-0.1094\n- Flow IAT Mean: value=19, SHAP contribution=-0.0532\n- Flow Packets/s: value=1.053e+05, SHAP contribution=-0.0482\n- RST Flag Count: value=1, SHAP contribution=+0.0412\n- Flow IAT Min: value=19, SHAP contribution=-0.0384\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        },
+        {
+          "feature": "Flow IAT Min",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "The model classifies this flow as likely benign with a low attack probability (16.5%). The strongest signals driving this assessment are Dst Port and Src Port, both of which strongly lower suspicion. Flow IAT Mean and Flow IAT Min indicate consistent, low-latency timing typical of normal traffic. Flow Packets/s is elevated but not anomalous in context. The one mild concern is a RST Flag Count of 1, which slightly raises suspicion but is not uncommon in legitimate connections that terminate abruptly. Overall, the feature profile is consistent with routine traffic; no single feature strongly indicates malicious activity.",
+      "recommended_action": "Verify the RST Flag Count in context by reviewing session logs for the associated flow to confirm the connection reset was part of a normal termination rather than a scan or evasion attempt."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "missed-attack-10",
+    "true_label": "PortScan",
+    "p_attack": 0.175,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.175\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=70, SHAP contribution=-0.1076\n- Src Port: value=4.245e+04, SHAP contribution=-0.0734\n- Flow IAT Mean: value=17, SHAP contribution=-0.0539\n- Bwd Packets/s: value=5.882e+04, SHAP contribution=-0.0441\n- RST Flag Count: value=1, SHAP contribution=+0.0429\n- Flow Packets/s: value=1.176e+05, SHAP contribution=-0.0421\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Src Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow IAT Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Flow Packets/s",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "RST Flag Count",
+          "direction": "raises_suspicion"
+        }
+      ],
+      "explanation": "The model classifies this flow as likely benign with a low attack probability (0.175). The strongest signals driving this assessment are negative: Dst Port, Src Port, Flow IAT Mean, Bwd Packets/s, and Flow Packets/s all lower suspicion, suggesting a pattern consistent with normal traffic. The one mildly concerning feature is RST Flag Count (value=1), which slightly raises suspicion but is not unusual in ordinary connection teardowns. Overall, the evidence is weighted toward benign, though the RST Flag Count warrants a brief sanity check. No single feature here is strongly indicative of an attack.",
+      "recommended_action": "Review the session associated with the observed RST Flag Count to confirm it reflects a normal connection teardown rather than an unexpected reset, and close the alert if no anomalies are found."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-1",
     "true_label": "BENIGN",
     "p_attack": 0.0,
     "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0496\n- Bwd Init Win Bytes: value=5432, SHAP contribution=-0.0380\n- Dst Port: value=443, SHAP contribution=-0.0329\n- Bwd PSH Flags: value=4, SHAP contribution=-0.0280\n- Bwd Packet Length Mean: value=425, SHAP contribution=-0.0252\n- PSH Flag Count: value=8, SHAP contribution=-0.0244\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
@@ -315,8 +1913,431 @@
           "direction": "lowers_suspicion"
         }
       ],
-      "explanation": "All top SHAP features contribute negatively to attack probability, strongly supporting a benign classification. Dst Port value is consistent with standard encrypted web traffic. RST Flag Count of 0 indicates a clean, orderly session with no abrupt teardowns. Bwd Init Win Bytes reflects a normal receiver window negotiation. Bwd PSH Flags and PSH Flag Count suggest routine data-push activity typical of interactive sessions. Bwd Packet Length Mean is within a range consistent with normal response traffic. No single feature raises suspicion. Overall, the flow profile aligns with legitimate, well-behaved network communication. Confidence is likely benign rather than certain, as flow-level features alone cannot fully rule out low-and-slow anomalies.",
-      "recommended_action": "No immediate action required; archive the flow record and continue passive monitoring to confirm no follow-on anomalous behavior from the same session."
+      "explanation": "All top SHAP features contribute negatively to attack probability, strongly supporting a benign classification. Dst Port value is consistent with standard encrypted web traffic. RST Flag Count of 0 indicates a clean, uninterrupted connection with no abrupt teardowns. Bwd Init Win Bytes reflects a normal receiver window negotiation. Bwd PSH Flags and PSH Flag Count suggest routine data-push activity typical of interactive sessions. Bwd Packet Length Mean is within a range consistent with normal response traffic. No single feature raises suspicion. Overall, the flow profile aligns with legitimate, well-behaved network communication. Confidence is likely benign rather than certain, as context beyond flow features is unavailable.",
+      "recommended_action": "No immediate action required; archive the flow record and monitor for any future anomalies on the same source-destination pair that deviate from this baseline behavior."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-2",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Bwd Init Win Bytes: value=349, SHAP contribution=-0.0387\n- Bwd PSH Flags: value=5, SHAP contribution=-0.0376\n- Dst Port: value=443, SHAP contribution=-0.0362\n- PSH Flag Count: value=10, SHAP contribution=-0.0294\n- Total Bwd packets: value=13, SHAP contribution=-0.0267\n- Bwd Packet Length Mean: value=328.5, SHAP contribution=-0.0259\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Init Win Bytes",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd PSH Flags",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "PSH Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Bwd packets",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. Dst Port indicates traffic on a commonly used secure port, consistent with normal encrypted web activity. Bwd Init Win Bytes, Bwd PSH Flags, PSH Flag Count, Total Bwd packets, and Bwd Packet Length Mean all reflect moderate, well-formed bidirectional flow characteristics typical of a standard session. No single feature raises suspicion. The model's calibrated attack probability is effectively zero. Overall, this flow pattern is consistent with routine, legitimate encrypted traffic. No anomalies are evident from the available features.",
+      "recommended_action": "No immediate action required; archive the flow and continue passive monitoring to confirm no follow-on anomalous activity from the same source."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-3",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0580\n- SYN Flag Count: value=0, SHAP contribution=-0.0429\n- FWD Init Win Bytes: value=0, SHAP contribution=-0.0330\n- ACK Flag Count: value=0, SHAP contribution=-0.0315\n- Fwd Seg Size Min: value=8, SHAP contribution=-0.0256\n- Bwd Packet Length Mean: value=79, SHAP contribution=-0.0230\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Seg Size Min",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. RST Flag Count and SYN Flag Count are both zero, indicating no anomalous connection setup or teardown behavior. FWD Init Win Bytes and ACK Flag Count at zero suggest a non-standard or minimal TCP handshake, but this alone is not indicative of attack activity. Fwd Seg Size Min of 8 and Bwd Packet Length Mean of 79 reflect small, consistent packet sizes typical of lightweight or keep-alive traffic. The calibrated attack probability is effectively zero. No single feature raises suspicion. Overall, the flow profile is consistent with routine, low-volume network activity.",
+      "recommended_action": "Confirm the flow's source and destination context in the asset inventory to validate it matches expected low-volume traffic patterns, then close the alert if consistent."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-4",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Bwd PSH Flags: value=8, SHAP contribution=-0.0461\n- Dst Port: value=389, SHAP contribution=-0.0381\n- Fwd Packet Length Max: value=1305, SHAP contribution=-0.0296\n- PSH Flag Count: value=18, SHAP contribution=-0.0275\n- Bwd Packet Length Mean: value=488, SHAP contribution=-0.0261\n- Total Bwd packets: value=13, SHAP contribution=-0.0259\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd PSH Flags",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "PSH Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Packet Length Max",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Bwd packets",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top SHAP features contribute negatively to attack probability, driving a near-zero P(attack). Dst Port value is consistent with a standard directory service. Bwd PSH Flags and PSH Flag Count indicate normal interactive data-push behavior typical of such services. Bwd Packet Length Mean and Fwd Packet Length Max suggest moderately sized, structured responses rather than anomalous bulk transfers or exfiltration patterns. Total Bwd packets is low, indicating a short, routine exchange. No single feature raises suspicion. Overall, the flow profile aligns with legitimate directory service traffic. Confidence is \"likely benign\" rather than definitive, so brief validation is still advisable.",
+      "recommended_action": "Verify that the source host is an authorized client for the directory service on the observed Dst Port and confirm no anomalous authentication failures are logged for this session."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-5",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0545\n- Bwd Packet Length Std: value=746.1, SHAP contribution=-0.0302\n- Bwd Packet Length Mean: value=391.3, SHAP contribution=-0.0294\n- Total Bwd packets: value=11, SHAP contribution=-0.0260\n- Bwd IAT Max: value=1.003e+07, SHAP contribution=-0.0181\n- Packet Length Variance: value=2.948e+05, SHAP contribution=-0.0178\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Bwd packets",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd IAT Max",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Variance",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. RST Flag Count of 0 indicates a clean, uninterrupted session with no abrupt teardowns. Bwd Packet Length Mean and Bwd Packet Length Std suggest moderately sized, variable backward packets consistent with normal data transfer. Total Bwd packets at 11 reflects a modest, typical exchange. Bwd IAT Max indicates a longer inter-arrival gap in the backward direction, consistent with a server processing delay rather than attack behavior. Packet Length Variance is elevated but aligns with the observed backward packet variability. No individual feature raises suspicion. Overall, the flow profile matches routine, legitimate traffic.",
+      "recommended_action": "No immediate action required; archive the flow record and continue passive monitoring for any future anomalies from the same session context."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-6",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0583\n- SYN Flag Count: value=0, SHAP contribution=-0.0419\n- FWD Init Win Bytes: value=0, SHAP contribution=-0.0330\n- ACK Flag Count: value=0, SHAP contribution=-0.0298\n- Fwd Seg Size Min: value=8, SHAP contribution=-0.0255\n- Bwd Packet Length Mean: value=86, SHAP contribution=-0.0230\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Seg Size Min",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top SHAP contributors push strongly toward benign. RST Flag Count and SYN Flag Count are both zero, indicating no anomalous connection setup or teardown behavior. FWD Init Win Bytes and ACK Flag Count at zero suggest a non-standard or minimal TCP handshake, but this alone is not indicative of attack activity. Fwd Seg Size Min of 8 and Bwd Packet Length Mean of 86 reflect small, consistent packet sizes typical of routine, low-volume traffic. No single feature raises suspicion. The model assigns near-zero attack probability. Overall, the flow profile is consistent with benign traffic, though the minimal handshake features warrant a routine sanity check.",
+      "recommended_action": "Verify the source and destination context of this flow in the SIEM to confirm it matches expected low-volume internal traffic patterns, then close the alert if consistent."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-7",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0499\n- SYN Flag Count: value=0, SHAP contribution=-0.0345\n- FWD Init Win Bytes: value=0, SHAP contribution=-0.0298\n- ACK Flag Count: value=0, SHAP contribution=-0.0281\n- Fwd Seg Size Min: value=8, SHAP contribution=-0.0244\n- Bwd Packet Length Mean: value=135, SHAP contribution=-0.0222\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Seg Size Min",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. RST Flag Count and SYN Flag Count are both zero, indicating no anomalous connection setup or teardown behavior. FWD Init Win Bytes and ACK Flag Count at zero suggest a non-standard or minimal flow, but this alone is not indicative of attack activity. Fwd Seg Size Min of 8 and Bwd Packet Length Mean of 135 reflect modest, unremarkable traffic volumes. The model assigns near-zero attack probability. No single feature raises suspicion. The overall profile is consistent with routine or low-activity benign traffic, though the absence of typical TCP handshake flags may warrant a brief sanity check.",
+      "recommended_action": "Verify the flow's source and destination context in the SIEM to confirm it matches expected low-activity or non-TCP traffic patterns, then close the alert if consistent."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-8",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- Dst Port: value=443, SHAP contribution=-0.0440\n- Bwd PSH Flags: value=4, SHAP contribution=-0.0417\n- RST Flag Count: value=0, SHAP contribution=-0.0362\n- Fwd Packet Length Max: value=2.482e+04, SHAP contribution=-0.0353\n- Total Bwd packets: value=62, SHAP contribution=-0.0290\n- PSH Flag Count: value=10, SHAP contribution=-0.0289\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "Dst Port",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd PSH Flags",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd Packet Length Max",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Bwd packets",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "PSH Flag Count",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. Dst Port 443 is consistent with standard encrypted web traffic. RST Flag Count of 0 indicates a clean, uninterrupted session with no abrupt teardowns. Bwd PSH Flags and PSH Flag Count values reflect normal data-push activity typical of interactive HTTPS sessions. Fwd Packet Length Max suggests large but plausible payload transfers, consistent with file downloads or streaming. Total Bwd packets of 62 indicates a balanced, bidirectional exchange rather than one-sided exfiltration. No individual feature raises suspicion. Overall, the flow profile matches routine encrypted web browsing or application traffic.",
+      "recommended_action": "No immediate action required; archive the flow and monitor for any future anomalies on the same source if baseline deviations emerge."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-9",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0422\n- SYN Flag Count: value=0, SHAP contribution=-0.0361\n- Bwd Packet Length Std: value=24.75, SHAP contribution=-0.0241\n- ACK Flag Count: value=0, SHAP contribution=-0.0229\n- Bwd Packet Length Mean: value=80.5, SHAP contribution=-0.0224\n- FWD Init Win Bytes: value=0, SHAP contribution=-0.0214\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "SYN Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "ACK Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "FWD Init Win Bytes",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top contributing features push strongly toward benign. RST Flag Count, SYN Flag Count, and ACK Flag Count are all zero, indicating no anomalous TCP control-plane activity. Bwd Packet Length Mean and Bwd Packet Length Std reflect moderate, consistent backward packet sizing with low variance, consistent with normal traffic patterns. FWD Init Win Bytes at zero may indicate a non-standard session setup, but in context it does not elevate suspicion given the other signals. No single feature raises concern. The model's calibrated attack probability is effectively zero. Evidence is consistent but not conclusive \u2014 routine monitoring is sufficient.",
+      "recommended_action": "No immediate action required; log the flow for baseline traffic profiling and confirm it matches expected behavior for the associated host during the next scheduled review."
+    },
+    "audit": {
+      "L1_schema": true,
+      "L2_evidence_whitelist": true,
+      "L2_no_stray_features": true,
+      "L3_no_invented_ip": true,
+      "L3_no_invented_cve": true,
+      "L3_no_invented_port": true,
+      "band_matches_probability": true
+    }
+  },
+  {
+    "case": "TN-clean-10",
+    "true_label": "BENIGN",
+    "p_attack": 0.0,
+    "prompt": "You are a SOC triage assistant. Produce an alert report for a human analyst.\n\nMODEL OUTPUT\nVerdict: BENIGN\nCalibrated P(attack): 0.000\nRequired confidence_band (use exactly this): likely benign\nTop contributing flow features (SHAP, exact):\n- RST Flag Count: value=0, SHAP contribution=-0.0581\n- Fwd IAT Min: value=5.26e+04, SHAP contribution=-0.0356\n- Bwd Packet Length Std: value=0, SHAP contribution=-0.0272\n- Packet Length Std: value=0, SHAP contribution=-0.0233\n- Bwd Packet Length Mean: value=0, SHAP contribution=-0.0230\n- Total Length of Bwd Packet: value=0, SHAP contribution=-0.0208\n\nSTRICT RULES\n1. Reference ONLY the features listed above. Never invent packet contents, payloads,\n   IP addresses, CVE numbers, port numbers, or attack tool names.\n2. confidence_band must be exactly the required value above.\n3. explanation: at most 120 words. If evidence is ambiguous, say so plainly. Do not oversell.\n4. recommended_action: exactly one concrete step.\n5. Refer to features only by their exact names as given.",
+    "report": {
+      "verdict": "BENIGN",
+      "confidence_band": "likely benign",
+      "evidence": [
+        {
+          "feature": "RST Flag Count",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Packet Length Std",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Bwd Packet Length Mean",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Total Length of Bwd Packet",
+          "direction": "lowers_suspicion"
+        },
+        {
+          "feature": "Fwd IAT Min",
+          "direction": "lowers_suspicion"
+        }
+      ],
+      "explanation": "All top SHAP features push strongly toward benign. RST Flag Count of 0 indicates no abrupt connection teardowns. Bwd Packet Length Std, Bwd Packet Length Mean, and Total Length of Bwd Packet are all 0, suggesting no meaningful backward traffic \u2014 consistent with a one-sided or unanswered probe, but not inherently malicious given the overall model output. Packet Length Std of 0 reflects uniform (likely minimal) packet sizing. Fwd IAT Min shows a moderate inter-arrival time, inconsistent with high-speed automated attack patterns. No single feature raises suspicion. Evidence is consistent but the absence of backward traffic warrants a brief sanity check.",
+      "recommended_action": "Verify the flow's context by confirming whether the absence of backward traffic (Total Length of Bwd Packet = 0) is expected for this host/service pair, and close the alert if consistent with normal one-way communication patterns."
     },
     "audit": {
       "L1_schema": true,

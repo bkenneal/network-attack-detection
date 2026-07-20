@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "Evidence": {
+      "properties": {
+        "feature": {
+          "description": "Exact feature name from the provided list",
+          "title": "Feature",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "raises_suspicion",
+            "lowers_suspicion"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "feature",
+        "direction"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "verdict": {
+      "enum": [
+        "ATTACK",
+        "BENIGN"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "confidence_band": {
+      "enum": [
+        "high confidence",
+        "likely",
+        "uncertain - needs review",
+        "likely benign"
+      ],
+      "title": "Confidence Band",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "2-6 items, only from the provided features",
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "explanation": {
+      "description": "<=120 words for a SOC analyst. Only the provided features. Never invent payloads, IPs, CVEs, ports, or attack tool names.",
+      "title": "Explanation",
+      "type": "string"
+    },
+    "recommended_action": {
+      "description": "One concrete next step, one sentence",
+      "title": "Recommended Action",
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict",
+    "confidence_band",
+    "evidence",
+    "explanation",
+    "recommended_action"
+  ],
+  "title": "AnalystReport",
+  "type": "object"
+}
