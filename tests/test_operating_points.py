@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from operating_points import (heldout_operating_points, precision_at_prevalence,
-                              reliability_table, threshold_for_budget)
+from operating_points import (family_recall, heldout_operating_points,
+                              precision_at_prevalence, threshold_for_budget)
 
 
 def test_threshold_never_exceeds_budget_even_with_ties():
@@ -40,8 +40,9 @@ def test_precision_at_prevalence_matches_hand_calculation():
     assert precision_at_prevalence(0.0, 0.0, 0.1) == 0.0
 
 
-def test_reliability_table_counts_every_flow_once():
-    y = np.array([0, 0, 1, 1])
-    t = reliability_table(y, np.array([0.0, 0.3, 0.3, 1.0]))
-    assert t.flows.sum() == 4
-    assert t.set_index("bin_low").observed_attack_share[0.3] == 0.5
+def test_family_recall_uses_one_benign_threshold():
+    families = np.array(["BENIGN"] * 1000 + ["Bot"] * 4 + ["DDoS"] * 2)
+    scores = np.r_[np.linspace(0, 0.5, 1000), [0.9, 0.9, 0.1, 0.1], [0.8, 0.8]]
+    out = family_recall(families, families != "BENIGN", scores, 0.001).set_index("family")
+    assert out.recall["Bot"] == 0.5 and out.recall["DDoS"] == 1.0
+    assert out.test_flows["Bot"] == 4

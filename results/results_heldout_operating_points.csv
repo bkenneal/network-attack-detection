@@ -1,25 +1,55 @@
-model,budget_fpr,heldout_fpr_median,recall_median,recall_p2.5,recall_p97.5
-LR-FULL,0.0001,0.0001,0.39883,0.31345,0.4216
-LR-FULL,0.001,0.00101,0.5955,0.59122,0.69898
-LR-FULL,0.01,0.01002,0.95274,0.95133,0.95426
-LR-STRICT,0.0001,0.0001,0.393,0.2942,0.43729
-LR-STRICT,0.001,0.00102,0.74738,0.59496,0.77647
-LR-STRICT,0.01,0.00987,0.95277,0.95111,0.95419
-MLP-focal-FULL,0.0001,0.0001,0.91378,0.90556,0.9202
-MLP-focal-FULL,0.001,0.00099,0.97222,0.97065,0.97395
-MLP-focal-FULL,0.01,0.00996,0.99991,0.99986,0.99998
-MLP-focal-STRICT,0.0001,0.0001,0.86577,0.84526,0.87035
-MLP-focal-STRICT,0.001,0.00099,0.91926,0.91094,0.95006
-MLP-focal-STRICT,0.01,0.00994,0.99986,0.99979,0.99993
-MLP-wCE-FULL,0.0001,0.0001,0.90896,0.90376,0.91749
-MLP-wCE-FULL,0.001,0.001,0.96811,0.9651,0.97178
-MLP-wCE-FULL,0.01,0.00996,0.99993,0.99986,0.99995
-MLP-wCE-STRICT,0.0001,0.0001,0.8664,0.84918,0.87153
-MLP-wCE-STRICT,0.001,0.00098,0.91776,0.91275,0.95214
-MLP-wCE-STRICT,0.01,0.00996,0.99991,0.99986,0.99995
-RF-FULL,0.0001,0.0001,0.97838,0.96592,0.98249
-RF-FULL,0.001,0.00099,0.99775,0.99727,0.99818
-RF-FULL,0.01,0.00921,0.99998,0.99998,1.0
-RF-STRICT,0.0001,6e-05,0.86347,0.8611,0.88845
-RF-STRICT,0.001,0.00097,0.95943,0.95632,0.96241
-RF-STRICT,0.01,0.00921,0.99998,0.99998,1.0
+evaluation,model,budget_fpr,heldout_fpr_median,recall_median,recall_p2.5,recall_p97.5
+"original labels, random split",LR-FULL,0.0001,0.0001,0.3988,0.3135,0.4216
+"original labels, random split",LR-FULL,0.001,0.001,0.5955,0.5912,0.699
+"original labels, random split",LR-FULL,0.01,0.01,0.9527,0.9513,0.9543
+"original labels, random split",LR-STRICT,0.0001,0.0001,0.393,0.2942,0.4373
+"original labels, random split",LR-STRICT,0.001,0.001,0.7474,0.595,0.7765
+"original labels, random split",LR-STRICT,0.01,0.0099,0.9528,0.9511,0.9542
+"original labels, random split",MLP-focal-FULL,0.0001,0.0001,0.9138,0.9056,0.9202
+"original labels, random split",MLP-focal-FULL,0.001,0.001,0.9722,0.9707,0.974
+"original labels, random split",MLP-focal-FULL,0.01,0.01,0.9999,0.9999,1.0
+"original labels, random split",MLP-focal-STRICT,0.0001,0.0001,0.8658,0.8453,0.8704
+"original labels, random split",MLP-focal-STRICT,0.001,0.001,0.9193,0.9109,0.9501
+"original labels, random split",MLP-focal-STRICT,0.01,0.0099,0.9999,0.9998,0.9999
+"original labels, random split",MLP-wCE-FULL,0.0001,0.0001,0.909,0.9038,0.9175
+"original labels, random split",MLP-wCE-FULL,0.001,0.001,0.9681,0.9651,0.9718
+"original labels, random split",MLP-wCE-FULL,0.01,0.01,0.9999,0.9999,1.0
+"original labels, random split",MLP-wCE-STRICT,0.0001,0.0001,0.8664,0.8492,0.8715
+"original labels, random split",MLP-wCE-STRICT,0.001,0.001,0.9178,0.9127,0.9521
+"original labels, random split",MLP-wCE-STRICT,0.01,0.01,0.9999,0.9999,1.0
+"original labels, random split",RF-FULL,0.0001,0.0001,0.9784,0.9659,0.9825
+"original labels, random split",RF-FULL,0.001,0.001,0.9977,0.9973,0.9982
+"original labels, random split",RF-FULL,0.01,0.0092,1.0,1.0,1.0
+"original labels, random split",RF-STRICT,0.0001,0.0001,0.8635,0.8611,0.8884
+"original labels, random split",RF-STRICT,0.001,0.001,0.9594,0.9563,0.9624
+"original labels, random split",RF-STRICT,0.01,0.0092,1.0,1.0,1.0
+"fixed labels, random split",LR-FULL,0.0001,0.0001,0.3295,0.2608,0.3854
+"fixed labels, random split",LR-FULL,0.001,0.001,0.7702,0.7673,0.7731
+"fixed labels, random split",LR-FULL,0.01,0.01,0.9921,0.9914,0.9928
+"fixed labels, random split",LR-STRICT,0.0001,0.0001,0.3101,0.2667,0.411
+"fixed labels, random split",LR-STRICT,0.001,0.001,0.7864,0.7838,0.789
+"fixed labels, random split",LR-STRICT,0.01,0.01,0.9918,0.9905,0.9926
+"fixed labels, random split",MLP-focal-FULL,0.0001,0.0001,0.9995,0.9993,0.9997
+"fixed labels, random split",MLP-focal-FULL,0.001,0.001,0.9997,0.9997,0.9998
+"fixed labels, random split",MLP-focal-FULL,0.01,0.01,0.9999,0.9998,0.9999
+"fixed labels, random split",MLP-focal-STRICT,0.0001,0.0001,0.9993,0.9991,0.9995
+"fixed labels, random split",MLP-focal-STRICT,0.001,0.001,0.9997,0.9996,0.9998
+"fixed labels, random split",MLP-focal-STRICT,0.01,0.01,0.9999,0.9998,0.9999
+"fixed labels, random split",MLP-wCE-FULL,0.0001,0.0001,0.9995,0.9993,0.9997
+"fixed labels, random split",MLP-wCE-FULL,0.001,0.001,0.9998,0.9997,0.9998
+"fixed labels, random split",MLP-wCE-FULL,0.01,0.01,0.9999,0.9999,0.9999
+"fixed labels, random split",MLP-wCE-STRICT,0.0001,0.0001,0.9995,0.9993,0.9996
+"fixed labels, random split",MLP-wCE-STRICT,0.001,0.001,0.9998,0.9997,0.9999
+"fixed labels, random split",MLP-wCE-STRICT,0.01,0.01,0.9999,0.9999,1.0
+"fixed labels, random split",RF-FULL,0.0001,0.0001,0.9998,0.9998,0.9999
+"fixed labels, random split",RF-FULL,0.001,0.0009,1.0,1.0,1.0
+"fixed labels, random split",RF-FULL,0.01,0.0054,1.0,1.0,1.0
+"fixed labels, random split",RF-STRICT,0.0001,0.0001,0.9999,0.9997,0.9999
+"fixed labels, random split",RF-STRICT,0.001,0.001,1.0,0.9999,1.0
+"fixed labels, random split",RF-STRICT,0.01,0.0063,1.0,1.0,1.0
+"fixed labels, later traffic",RF-FULL,0.0001,0.0001,0.9956,0.9949,0.9967
+"fixed labels, later traffic",RF-FULL,0.001,0.001,0.9994,0.9993,0.9995
+"fixed labels, later traffic",RF-FULL,0.01,0.0089,1.0,1.0,1.0
+"fixed labels, later traffic",RF-STRICT,0.0001,0.0001,0.9954,0.994,0.998
+"fixed labels, later traffic",RF-STRICT,0.001,0.001,0.9994,0.9992,0.9995
+"fixed labels, later traffic",RF-STRICT,0.01,0.0083,1.0,0.9999,1.0

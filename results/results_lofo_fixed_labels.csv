@@ -1,0 +1,7 @@
+feature_set,held_out,scored_family,flows,threshold,fpr_under,detected_under,fpr_over,detected_over
+STRICT,PortScan,PortScan,159023,0.005,0.005,0.0979,0.0116,0.1117
+STRICT,PortScan,Infiltration - PortScan,68562,0.005,0.005,0.017,0.0116,0.021
+FULL,PortScan,PortScan,159023,0.005,0.0038,0.0367,0.0103,0.0704
+FULL,PortScan,Infiltration - PortScan,68562,0.005,0.0038,0.4957,0.0103,0.5143
+STRICT,Bot,Bot,738,0.005,0.0058,0.9621,0.0134,0.9783
+FULL,Bot,Bot,738,0.005,0.005,0.9959,0.0122,0.9973

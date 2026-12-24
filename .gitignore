@@ -1,5 +1,5 @@
 # Data and fitted models (too large to commit)
-data/
+/data/
 *.parquet
 *.gz
 *.joblib

@@ -3,17 +3,16 @@ operating_points.py — alert thresholds chosen on one half of the test set and
 measured on the other.
 
 Picking a threshold on the same flows it is scored on flatters the result. This
-script uses the persisted scores (results/scores_test.npz), so it needs neither
-the dataset nor any retraining. Run it from anywhere:
+script uses the saved scores in results/, so it needs neither the dataset nor
+any retraining. Run it from anywhere:
 
     python src/operating_points.py
 
 Writes:
     results/results_heldout_operating_points.csv
+    results/results_family_recall.csv
     results/results_precision_by_prevalence.csv
-    results/results_reliability_rf_full.csv
-    figures/fig_recall_by_alert_budget.png
-    figures/fig_calibration_rf_full.png
+    figures/fig_label_fix.png
 """
 
 from __future__ import annotations
@@ -26,7 +25,15 @@ import pandas as pd
 RANDOM_STATE = 320
 ROOT = Path(__file__).resolve().parents[1]
 BUDGETS = (0.0001, 0.001, 0.01)
-PREVALENCES = (0.2069, 0.01, 0.001, 0.0001)   # first value is the test set's own
+PREVALENCES = (0.01, 0.001, 0.0001)
+FAMILY_BUDGET = 0.001
+RESULTS = ROOT / "results"
+EVALUATIONS = {   # name -> saved scores
+    "original labels, random split": "scores_test.npz",
+    "fixed labels, random split": "scores_fixed_labels_random.npz",
+    "fixed labels, later traffic": "scores_fixed_labels_time.npz",
+}
+HEADLINE = "fixed labels, random split"
 
 
 def threshold_for_budget(benign_scores: np.ndarray, budget: float) -> float:
@@ -77,15 +84,25 @@ def precision_at_prevalence(recall: float, fpr: float, prevalence: float) -> flo
     return tp / (tp + fp) if tp + fp else 0.0
 
 
-def reliability_table(y, scores, n_bins: int = 10) -> pd.DataFrame:
-    """Predicted vs observed attack share in equal-width score bins."""
+def family_recall(families, y, scores, budget: float) -> pd.DataFrame:
+    """Recall per attack family at one shared benign threshold."""
     y, scores = np.asarray(y), np.asarray(scores)
-    bins = np.minimum((scores * n_bins + 1e-9).astype(int), n_bins - 1)
-    g = pd.DataFrame({"bin": bins, "p": scores, "y": y}).groupby("bin")
-    t = g.agg(flows=("y", "size"), mean_predicted=("p", "mean"),
-              observed_attack_share=("y", "mean")).reset_index()
-    t.insert(0, "bin_low", t.pop("bin") / n_bins)
-    return t
+    hit = pd.Series(scores > threshold_for_budget(scores[y == 0], budget))[y == 1]
+    g = hit.groupby(np.asarray(families)[y == 1])
+    return (pd.DataFrame({"test_flows": g.size(), "recall": g.mean()})
+            .rename_axis("family").reset_index())
+
+
+def load_evaluations() -> dict[str, dict]:
+    """Saved test scores for each evaluation: labels, families and model scores."""
+    out = {}
+    for name, filename in EVALUATIONS.items():
+        data = np.load(RESULTS / filename)
+        models = {k: data[k] for k in sorted(data.files)
+                  if k not in ("y", "family", "family_names")}
+        families = data["family_names"][data["family"]] if "family" in data.files else None
+        out[name] = {"y": data["y"], "families": families, "models": models}
+    return out
 
 
 def main() -> None:
@@ -93,69 +110,68 @@ def main() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    data = np.load(ROOT / "results" / "scores_test.npz")
-    y = data["y"]
-    frames = []
-    for name in sorted(k for k in data.files if k != "y"):
-        r = heldout_operating_points(y, data[name])
-        r.insert(0, "model", name)
-        frames.append(r)
-    ops = pd.concat(frames, ignore_index=True)
-    ops.round(5).to_csv(ROOT / "results" / "results_heldout_operating_points.csv",
-                        index=False)
+    evals = load_evaluations()
+    frames, families = [], []
+    for name, e in evals.items():
+        for model, scores in e["models"].items():
+            r = heldout_operating_points(e["y"], scores)
+            r.insert(0, "model", model)
+            r.insert(0, "evaluation", name)
+            frames.append(r)
+            if e["families"] is not None and model.startswith("RF"):
+                f = family_recall(e["families"], e["y"], scores, FAMILY_BUDGET)
+                f.insert(0, "model", model)
+                f.insert(0, "evaluation", name)
+                families.append(f)
+    every = pd.concat(frames, ignore_index=True)
+    every.round(4).to_csv(RESULTS / "results_heldout_operating_points.csv", index=False)
+    families = pd.concat(families, ignore_index=True)
+    families.round(4).to_csv(RESULTS / "results_family_recall.csv", index=False)
 
+    ops = every[every.evaluation == HEADLINE]
     prev = pd.DataFrame([
         {"model": r.model, "budget_fpr": r.budget_fpr, "attack_prevalence": p,
          "precision": precision_at_prevalence(r.recall_median,
                                               r.heldout_fpr_median, p)}
         for r in ops[ops.model == "RF-FULL"].itertuples() for p in PREVALENCES])
-    prev.round(4).to_csv(ROOT / "results" / "results_precision_by_prevalence.csv",
-                         index=False)
-
-    rel = reliability_table(y, data["RF-FULL"])
-    rel.round(4).to_csv(ROOT / "results" / "results_reliability_rf_full.csv",
-                        index=False)
+    prev.round(3).to_csv(RESULTS / "results_precision_by_prevalence.csv", index=False)
 
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
                          "axes.spines.right": False})
-    styles = {"RF-FULL": ("#1b5e9b", "-", "Random forest, all features"),
-              "RF-STRICT": ("#1b5e9b", "--", "Random forest, no ports or protocol"),
-              "MLP-focal-FULL": ("#c8641b", "-", "Neural network, all features"),
-              "LR-FULL": ("#5f6b76", "-", "Logistic regression, all features")}
-    fig, ax = plt.subplots(figsize=(8, 4.8))
-    for name, (color, ls, label) in styles.items():
-        d = ops[ops.model == name]
-        ax.errorbar(d.budget_fpr, d.recall_median,
-                    yerr=[d.recall_median - d["recall_p2.5"],
-                          d["recall_p97.5"] - d.recall_median],
-                    color=color, ls=ls, marker="o", capsize=3, label=label)
-    ax.set_xscale("log")
-    ax.set_xticks(BUDGETS, ["0.01%", "0.1%", "1%"])
-    ax.minorticks_off()
-    ax.set_ylim(0, 1.03)
-    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    ax.grid(axis="y", alpha=0.25)
-    ax.set_xlabel("False-alarm budget (share of benign flows flagged)")
-    ax.set_ylabel("Attacks caught")
-    ax.set_title("Attacks caught at a fixed false-alarm budget", loc="left")
-    ax.legend(frameon=False, loc="lower right")
+    names = {"RF-FULL": "Random forest", "RF-STRICT": "Random forest, no ports",
+             "MLP-focal-FULL": "Neural network",
+             "MLP-focal-STRICT": "Neural network, no ports",
+             "LR-FULL": "Logistic regression",
+             "LR-STRICT": "Logistic regression, no ports"}
+    recall = (every[every.budget_fpr == FAMILY_BUDGET]
+              .pivot(index="model", columns="evaluation", values="recall_median")
+              .loc[list(names)[::-1]])
+    before, after = recall["original labels, random split"], recall[HEADLINE]
+    pos = np.arange(len(names))
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    ax.hlines(pos, before, after, color="#c5ccd3", lw=3, zorder=1)
+    ax.scatter(before, pos, s=70, color="white", edgecolor="#5f6b76", linewidth=2,
+               zorder=2, label="Dataset's labels")
+    ax.scatter(after, pos, s=70, color="#1b5e9b", zorder=3, label="Scan labels fixed")
+    for i, (x0, x1) in enumerate(zip(before, after)):
+        if x1 - x0 > 0.01:
+            ax.annotate(f"{x0:.1%}", (x0, i), xytext=(-9, 0), textcoords="offset points",
+                        ha="right", va="center", color="#5f6b76", fontsize=10)
+        ax.annotate(f"{x1:.1%}" if x1 < 0.9995 else ">99.9%", (x1, i), xytext=(9, 0),
+                    textcoords="offset points", va="center", color="#1b5e9b", fontsize=10)
+    ax.set_yticks(pos, [names[m] for m in recall.index])
+    ax.set_xlim(0.5, 1.06)
+    ax.set_xticks(np.arange(0.5, 1.01, 0.1))
+    ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.grid(axis="x", alpha=0.25)
+    ax.set_xlabel("Attacks caught at a 0.1% false-alarm rate (axis starts at 50%)")
+    ax.set_title("Fixing the port scan labels closes most of the gap", loc="left")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.4, -0.17), ncol=2)
     fig.tight_layout()
-    fig.savefig(ROOT / "figures" / "fig_recall_by_alert_budget.png", dpi=160)
+    fig.savefig(ROOT / "figures" / "fig_label_fix.png", dpi=160)
 
-    fig, ax = plt.subplots(figsize=(5.6, 5.2))
-    ax.plot([0, 1], [0, 1], color="#9aa3ab", ls="--", lw=1)
-    ax.text(0.30, 0.36, "perfect calibration", color="#5f6b76", rotation=43,
-            fontsize=9, ha="center", va="center")
-    ax.plot(rel.mean_predicted, rel.observed_attack_share, color="#1b5e9b", marker="o")
-    ax.set_xlabel("Model's stated P(attack)")
-    ax.set_ylabel("Share that were attacks")
-    ax.set_title("Mid-range scores overstate risk (RF-FULL)", loc="left")
-    fig.tight_layout()
-    fig.savefig(ROOT / "figures" / "fig_calibration_rf_full.png", dpi=160)
-
-    print(ops.round(4).to_string(index=False))
+    print(every.round(4).to_string(index=False))
     print(prev.round(4).to_string(index=False))
-    print(rel.round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

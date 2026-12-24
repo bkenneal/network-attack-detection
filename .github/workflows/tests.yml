@@ -22,4 +22,5 @@ jobs:
         run: |
           python src/audit_reports.py
           python src/operating_points.py
-          git diff --exit-code -- results
+          python src/build_demo.py
+          git diff --exit-code -- results demo

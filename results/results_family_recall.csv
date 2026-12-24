@@ -1,0 +1,61 @@
+evaluation,model,family,test_flows,recall
+"fixed labels, random split",RF-FULL,Bot,148,1.0
+"fixed labels, random split",RF-FULL,DDoS,19025,1.0
+"fixed labels, random split",RF-FULL,DoS GoldenEye,1514,1.0
+"fixed labels, random split",RF-FULL,DoS Hulk,31694,1.0
+"fixed labels, random split",RF-FULL,DoS Slowhttptest,348,1.0
+"fixed labels, random split",RF-FULL,DoS slowloris,800,1.0
+"fixed labels, random split",RF-FULL,FTP-Patator,795,1.0
+"fixed labels, random split",RF-FULL,Heartbleed,2,1.0
+"fixed labels, random split",RF-FULL,Infiltration,6,1.0
+"fixed labels, random split",RF-FULL,Infiltration - PortScan,13653,1.0
+"fixed labels, random split",RF-FULL,PortScan,31805,0.9999
+"fixed labels, random split",RF-FULL,SSH-Patator,596,1.0
+"fixed labels, random split",RF-FULL,Web Attack - Brute Force,30,1.0
+"fixed labels, random split",RF-FULL,Web Attack - Sql Injection,2,1.0
+"fixed labels, random split",RF-FULL,Web Attack - XSS,5,1.0
+"fixed labels, random split",RF-STRICT,Bot,148,1.0
+"fixed labels, random split",RF-STRICT,DDoS,19025,1.0
+"fixed labels, random split",RF-STRICT,DoS GoldenEye,1514,1.0
+"fixed labels, random split",RF-STRICT,DoS Hulk,31694,1.0
+"fixed labels, random split",RF-STRICT,DoS Slowhttptest,348,1.0
+"fixed labels, random split",RF-STRICT,DoS slowloris,800,0.9988
+"fixed labels, random split",RF-STRICT,FTP-Patator,795,1.0
+"fixed labels, random split",RF-STRICT,Heartbleed,2,1.0
+"fixed labels, random split",RF-STRICT,Infiltration,6,1.0
+"fixed labels, random split",RF-STRICT,Infiltration - PortScan,13653,1.0
+"fixed labels, random split",RF-STRICT,PortScan,31805,0.9999
+"fixed labels, random split",RF-STRICT,SSH-Patator,596,1.0
+"fixed labels, random split",RF-STRICT,Web Attack - Brute Force,30,1.0
+"fixed labels, random split",RF-STRICT,Web Attack - Sql Injection,2,1.0
+"fixed labels, random split",RF-STRICT,Web Attack - XSS,5,1.0
+"fixed labels, later traffic",RF-FULL,Bot,145,0.9931
+"fixed labels, later traffic",RF-FULL,DDoS,19003,1.0
+"fixed labels, later traffic",RF-FULL,DoS GoldenEye,1411,1.0
+"fixed labels, later traffic",RF-FULL,DoS Hulk,31493,1.0
+"fixed labels, later traffic",RF-FULL,DoS Slowhttptest,326,0.9141
+"fixed labels, later traffic",RF-FULL,DoS slowloris,760,0.9974
+"fixed labels, later traffic",RF-FULL,FTP-Patator,795,1.0
+"fixed labels, later traffic",RF-FULL,Heartbleed,3,1.0
+"fixed labels, later traffic",RF-FULL,Infiltration,7,1.0
+"fixed labels, later traffic",RF-FULL,Infiltration - PortScan,13635,1.0
+"fixed labels, later traffic",RF-FULL,PortScan,30946,0.9991
+"fixed labels, later traffic",RF-FULL,SSH-Patator,596,1.0
+"fixed labels, later traffic",RF-FULL,Web Attack - Brute Force,31,1.0
+"fixed labels, later traffic",RF-FULL,Web Attack - Sql Injection,3,1.0
+"fixed labels, later traffic",RF-FULL,Web Attack - XSS,6,0.5
+"fixed labels, later traffic",RF-STRICT,Bot,145,0.9931
+"fixed labels, later traffic",RF-STRICT,DDoS,19003,1.0
+"fixed labels, later traffic",RF-STRICT,DoS GoldenEye,1411,1.0
+"fixed labels, later traffic",RF-STRICT,DoS Hulk,31493,1.0
+"fixed labels, later traffic",RF-STRICT,DoS Slowhttptest,326,1.0
+"fixed labels, later traffic",RF-STRICT,DoS slowloris,760,0.9974
+"fixed labels, later traffic",RF-STRICT,FTP-Patator,795,1.0
+"fixed labels, later traffic",RF-STRICT,Heartbleed,3,1.0
+"fixed labels, later traffic",RF-STRICT,Infiltration,7,1.0
+"fixed labels, later traffic",RF-STRICT,Infiltration - PortScan,13635,1.0
+"fixed labels, later traffic",RF-STRICT,PortScan,30946,0.9991
+"fixed labels, later traffic",RF-STRICT,SSH-Patator,596,0.953
+"fixed labels, later traffic",RF-STRICT,Web Attack - Brute Force,31,1.0
+"fixed labels, later traffic",RF-STRICT,Web Attack - Sql Injection,3,1.0
+"fixed labels, later traffic",RF-STRICT,Web Attack - XSS,6,0.5

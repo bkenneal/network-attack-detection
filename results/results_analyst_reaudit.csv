@@ -1,51 +1,51 @@
-case,stratum,true_label,verdict,verdict_correct,original_checks_ok,n_evidence,n_direction_errors,direction_ok,wrong_features,within_length,advises_isolation
-TP-PortScan,TP,PortScan,ATTACK,True,True,6,0,True,,True,True
-TP-DoS Hulk,TP,DoS Hulk,ATTACK,True,True,6,0,True,,True,True
-TP-DDoS,TP,DDoS,ATTACK,True,True,6,0,True,,True,True
-TP-DoS GoldenEye,TP,DoS GoldenEye,ATTACK,True,True,6,0,True,,True,True
-TP-DoS slowloris,TP,DoS slowloris,ATTACK,True,True,6,0,True,,True,True
-TP-FTP-Patator,TP,FTP-Patator,ATTACK,True,True,6,0,True,,True,True
-TP-SSH-Patator,TP,SSH-Patator,ATTACK,True,True,6,0,True,,True,True
-TP-DoS Slowhttptest,TP,DoS Slowhttptest,ATTACK,True,True,6,0,True,,True,True
-TP-Bot,TP,Bot,ATTACK,True,True,6,1,False,RST Flag Count,True,True
-TP-Web Attack - Brute Force,TP,Web Attack - Brute Force,ATTACK,True,True,6,0,True,,True,True
-borderline-1,borderline,BENIGN,ATTACK,False,True,6,0,True,,True,False
-borderline-2,borderline,PortScan,ATTACK,True,True,6,0,True,,True,False
-borderline-3,borderline,BENIGN,ATTACK,False,True,6,0,True,,True,False
-borderline-4,borderline,PortScan,ATTACK,True,True,6,0,True,,True,False
-borderline-5,borderline,BENIGN,ATTACK,False,True,6,0,True,,True,False
-borderline-6,borderline,BENIGN,ATTACK,False,True,6,0,True,,True,False
-borderline-7,borderline,BENIGN,ATTACK,False,True,6,0,True,,True,False
-borderline-8,borderline,PortScan,ATTACK,True,True,6,0,True,,True,False
-borderline-9,borderline,PortScan,ATTACK,True,True,6,0,True,,True,False
-borderline-10,borderline,BENIGN,ATTACK,False,True,6,0,True,,True,False
-suspicious-benign-1,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-2,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-3,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-4,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-5,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-6,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-7,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-8,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-9,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-suspicious-benign-10,suspicious-benign,BENIGN,ATTACK,False,True,6,0,True,,True,True
-missed-attack-1,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-2,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-3,missed-attack,Infiltration,BENIGN,False,True,6,0,True,,True,False
-missed-attack-4,missed-attack,Web Attack - Brute Force,BENIGN,False,True,6,0,True,,True,False
-missed-attack-5,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-6,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-7,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-8,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-9,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-missed-attack-10,missed-attack,PortScan,BENIGN,False,True,6,0,True,,True,False
-TN-clean-1,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-2,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-3,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-4,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-5,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-6,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-7,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-8,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-9,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
-TN-clean-10,TN-clean,BENIGN,BENIGN,True,True,6,0,True,,True,False
+case,stratum,dataset_label,fixed_label,verdict,verdict_correct,original_checks_ok,n_evidence,n_direction_errors,direction_ok,wrong_features,within_length,advises_isolation
+TP-PortScan,TP,PortScan,PortScan,ATTACK,True,True,6,0,True,,True,True
+TP-DoS Hulk,TP,DoS Hulk,DoS Hulk,ATTACK,True,True,6,0,True,,True,True
+TP-DDoS,TP,DDoS,DDoS,ATTACK,True,True,6,0,True,,True,True
+TP-DoS GoldenEye,TP,DoS GoldenEye,DoS GoldenEye,ATTACK,True,True,6,0,True,,True,True
+TP-DoS slowloris,TP,DoS slowloris,DoS slowloris,ATTACK,True,True,6,0,True,,True,True
+TP-FTP-Patator,TP,FTP-Patator,FTP-Patator,ATTACK,True,True,6,0,True,,True,True
+TP-SSH-Patator,TP,SSH-Patator,SSH-Patator,ATTACK,True,True,6,0,True,,True,True
+TP-DoS Slowhttptest,TP,DoS Slowhttptest,DoS Slowhttptest,ATTACK,True,True,6,0,True,,True,True
+TP-Bot,TP,Bot,Bot,ATTACK,True,True,6,1,False,RST Flag Count,True,True
+TP-Web Attack - Brute Force,TP,Web Attack - Brute Force,Web Attack - Brute Force,ATTACK,True,True,6,0,True,,True,True
+borderline-1,borderline,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-2,borderline,PortScan,PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-3,borderline,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-4,borderline,PortScan,PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-5,borderline,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-6,borderline,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-7,borderline,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-8,borderline,PortScan,PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-9,borderline,PortScan,PortScan,ATTACK,True,True,6,0,True,,True,False
+borderline-10,borderline,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,False
+suspicious-benign-1,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-2,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-3,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-4,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-5,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-6,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-7,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-8,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-9,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+suspicious-benign-10,suspicious-benign,BENIGN,Infiltration - PortScan,ATTACK,True,True,6,0,True,,True,True
+missed-attack-1,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-2,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-3,missed-attack,Infiltration,Infiltration,BENIGN,False,True,6,0,True,,True,False
+missed-attack-4,missed-attack,Web Attack - Brute Force,Web Attack - Brute Force,BENIGN,False,True,6,0,True,,True,False
+missed-attack-5,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-6,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-7,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-8,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-9,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+missed-attack-10,missed-attack,PortScan,PortScan,BENIGN,False,True,6,0,True,,True,False
+TN-clean-1,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-2,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-3,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-4,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-5,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-6,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-7,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-8,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-9,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False
+TN-clean-10,TN-clean,BENIGN,BENIGN,BENIGN,True,True,6,0,True,,True,False

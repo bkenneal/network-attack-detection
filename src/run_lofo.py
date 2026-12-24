@@ -77,7 +77,7 @@ def plot(lofo: pd.DataFrame, path: Path = FIGURE) -> None:
     ax.set_xticks(np.arange(0, 1.01, 0.25))
     ax.spines[["top", "right"]].set_visible(False)
     ax.set_xlabel("Share detected when the family was left out of training (about 1% false alarms)")
-    ax.set_title("Unseen port scans are mostly missed", loc="left")
+    ax.set_title("Unseen attack families, dataset labels as released", loc="left")
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.16), ncol=2)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
