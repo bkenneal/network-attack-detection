@@ -1,107 +1,103 @@
-# Flow-Based Network Intrusion Detection
+# Network Intrusion Detection with Audited AI Explanations
 
-Machine learning pipeline for intrusion detection on the **corrected CICIDS2017**
-dataset, progressing from logistic regression and random forest baselines through
-PyTorch MLPs to a SHAP-grounded, schema-enforced LLM analyst layer whose
-faithfulness is quantitatively audited — and benchmarked against an
-unconstrained baseline.
+[![tests](https://github.com/bkenneal/network-attack-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/bkenneal/network-attack-detection/actions/workflows/tests.yml)
 
+This project detects network attacks in 2.1 million traffic records, tests
+whether the detector holds up on attack types it has never seen, and audits an
+AI assistant that explains each alert to a security analyst.
 
+By [bkenneal](https://github.com/bkenneal)
+· Python, scikit-learn, PyTorch, SHAP, Claude API
 
-## The dataset 
+![Attacks caught at three false-alarm budgets](figures/fig_recall_by_alert_budget.png)
 
-CICIDS2017 (Sharafaldin et al., 2018) is the standard flow-based IDS benchmark, but
-Engelen, Rimmer & Joosen (WTMC 2021) showed the original release is quietly broken:
-CICFlowMeter mishandled TCP session termination, several features were computed
-incorrectly, and time-window labeling mislabeled flows — so models trained on it
-partly learn the bugs. This project uses the **Distrinet regeneration (post-Nov
-2021, all three fixes)**, sourced directly from the maintainers — *not* the Kaggle
-mirrors, which redistribute the flawed original. The EDA notebook validates the
-load against the authors' published per-class composition (deltas < 0.04%).
+## What I found
 
-## Key findings
+**The best model catches 99.8% of attacks at a 0.1% false-alarm rate.** That is
+a random forest using all features. The better neural network catches 97.2% and logistic
+regression 59.6% at the same rate. Accuracy would hide this gap, because
+calling everything benign already scores 79.3%.
 
-- **Operating points, not headline metrics.** A majority-class classifier scores
-  79.3% accuracy with 0% attack recall, and every reasonable model posts F1 near
-  1.0 — so models are ranked at fixed alert budgets (0.01%, 0.1%, and 1% FPR).
-  At 0.1% FPR (~330 false alerts on the 419K-flow test set), RF-FULL retains
-  **99.78% recall** while logistic regression drops to 59.5%.
-- **The ranking is budget-stable; the feature story is budget-dependent.**
-  RF-FULL leads at all three budgets. But the FULL-over-STRICT gap for RF widens
-  from 0 points (1% FPR) to 3.8 (0.1%) to **11.6 points at 0.01% FPR** —
-  service-identity features matter most exactly where deployment is hardest.
-- **Service-identity features improve zero-day generalization.** Leave-one-family-out
-  experiments (5 families × 2 feature sets, full-data re-splits) show the FULL set
-  generalizes to held-out attack families as well as or better than the
-  behavior-only STRICT set — the opposite of the shortcut-learning concern that
-  motivated the ablation.
-- **Calibration decides what can feed the analyst layer.** RF (Brier 0.0011) and
-  the weighted-CE MLP track the diagonal; the focal-loss MLP is systematically
-  underconfident; LR would need recalibration before quoting probabilities to a
-  human. Aggregate calibration still admits maximally-confident individual errors
-  (benign flows scored 1.000), which is what makes per-case explanation matter.
-- **Uncertainty quantified.** Bootstrap 95% CIs (B=1000) on ROC AUC separate the
-  model families with no overlap (`results/results_auc_bootstrap.csv`).
-- **LLM explanations are audited, not assumed — and the audit discriminates.**
-  50 stratified cases (top TP per major family, tie-vote borderlines,
-  high-confidence false positives, missed attacks, clean negatives) pass all
-  three validation layers, **50/50**. A naive baseline — same model, same cases,
-  same temperature, no SHAP grounding or schema — invents no IPs or CVEs but
-  cites features outside the model's actual evidence in **94% of reports vs 0%**
-  for the constrained pipeline (Fisher exact, p < 10⁻²⁴). The failure mode of
-  unconstrained explanation is not fabrication; it is ungrounded attribution.
-  The audit's own development history (validator false positives; a caught
-  paraphrase contract violation) is preserved as artifacts.
-- **Deployment-realistic inference:** every model exceeds 350K flows/second on a
-  laptop CPU.
+**A low false-alarm rate can still flood an analyst.** If 1 flow in 10,000 were
+an attack, only about 9% of this model's alerts at that setting would be real.
+Tightening to a 0.01% false-alarm rate raises that to about 49% and still
+catches 97.8% of attacks.
 
-## Repository structure
+**Unseen attacks are caught only when they resemble known ones.** I removed one
+attack family at a time from training. The model still caught essentially all
+DDoS, DoS Hulk and FTP brute-force traffic, but only 20% of port scans. Without
+port and protocol features, port scans fell to 1.5% and botnet traffic from 96%
+to 6.8%.
 
-- `notebooks/` — pipeline notebooks (run order below)
-  (historical, as submitted; not part of the reproducible pipeline)
-- `src/` — shared utilities (`nids_extensions.py`) and LOFO runner
-- `results/` — metrics tables: summary matrix, LOFO (+ pre-patch audit copy),
-  recall at three FPR budgets, bootstrap AUC CIs, persisted test-set scores
-  (`scores_test.npz`), 50-case analyst faithfulness audit (+ 7-case and pre-fix
-  historical copies), naive-baseline audit, exported JSON schema
-  (`appendix_analyst_schema.json`), full analyst prompts/reports
-  (`analyst_layer_outputs.json`)
-- `figures/` — loss curves, LOFO comparison, calibration, confusion matrix at
-  the 0.1% FPR budget
+![Detection of attack families left out of training](figures/fig_lofo_strict_vs_full.png)
 
-## Requirements
+**AI explanations can be faithful to the model and still wrong.** Claude wrote
+50 alert reports using only the model's top six SHAP features. All 50 cited only
+allowed features and 299 of 300 cited features had the right direction. But when
+the model raised a false alarm, the report defended it: all 10 false-alarm
+reports told the analyst to isolate the host. Checking an explanation against
+the model does not check the model.
 
-- Python 3.14 · `pip install -r requirements.txt`
-- **Analyst layer only:** an Anthropic API key in the environment
-  (`export ANTHROPIC_API_KEY=...`); model pinned to `claude-sonnet-4-6`,
-  temperature 0; a full 50-case run (constrained + naive baseline) is ~100 short
-  API calls.
+## How it works
 
-## Data setup
+1. **Data.** The [corrected CICIDS2017](https://intrusion-detection.distrinet-research.be/WTMC2021/tools_datasets.html)
+   release, not the original, whose flow construction and labels
+   [contain errors](https://lirias.kuleuven.be/retrieve/713070). Class counts
+   were checked against the published ones, and 0.189% of rows were removed.
+2. **Leakage control.** IP addresses, flow IDs and timestamps are never
+   features. Every model is trained twice: with ports and protocol (FULL, 75
+   features) and without (STRICT, 72).
+3. **Models.** Logistic regression, random forest, and a PyTorch network with
+   weighted cross-entropy or focal loss, on a stratified 80/20 split.
+4. **Evaluation.** Alert thresholds are chosen on half of the benign test flows
+   and measured on the other half, repeated 200 times.
+5. **Explanation.** SHAP values go to Claude under a fixed output schema, then
+   automated checks look for uncited features, invented IPs, ports or CVEs, and
+   wrong directions.
 
-Data files are not committed (size). Download the corrected CICIDS2017
-(Distrinet regeneration) per-day CSVs and set `DATA_DIR` in the first cell of the
-EDA notebook. The EDA notebook writes `train/test.csv.gz` to the project root;
-the modeling notebook converts these to parquet once and reuses them.
+## Limitations
 
-## Pipeline run order
+- **One lab network, random split.** Flows from the same attack session can land
+  in both train and test, so the headline recall is optimistic. A test on later
+  traffic has not been run.
+- **Some "unseen" families have close relatives in training.** Other DoS attacks
+  remain when DoS Hulk is left out, and SSH brute force remains when FTP is.
+- **Botnet detection may depend on a port number.** Destination port 8080 was the
+  strongest feature in the one botnet case I explained, so the 96% may not
+  transfer to another network.
+- **Mid-range scores overstate risk.** Of flows scored 0.4 to 0.5, 14% were
+  attacks ([chart](figures/fig_calibration_rf_full.png)). The reports quoted
+  these scores as calibrated.
+- **The unconstrained AI baseline is not a fair contest.** It cited features
+  outside the top six in 47 of 50 reports, but it was shown 40 features and never
+  told which six mattered.
 
-1. `notebooks/cicids2017_eda_scaffold.ipynb` — validation against published
-   composition, quality audit (0.189% of rows removed, each removal reasoned),
-   stratified 80/20 split with IPs/timestamps hard-excluded
-2. `notebooks/cicids2017_modeling.ipynb` — dry run → {LR, RF, MLP-wCE, MLP-focal}
-   × {STRICT, FULL} matrix → LOFO → operating points at three budgets,
-   calibration, confusion matrix, bootstrap CIs, score persistence (~1–2 h on CPU)
-3. `notebooks/cicids2017_analyst_layer.ipynb` — stratified 50-case selection,
-   exact SHAP, constrained generation, three-layer faithfulness validation,
-   naive-baseline comparison, schema export (minutes)
+## Run it
 
-## Reproducibility
+The checks below use saved results, so they need no dataset or API key:
 
-`RANDOM_STATE = 320` throughout; the full modeling pipeline is deterministic — a
-clean re-run reproduces all committed CSVs byte-for-byte. Sampling appears only
-in configuration rehearsal (a 100K dry run for the MLP config) and two
-exploratory EDA visuals (50K rows, seed 320); all reported metrics are computed
-on the full training and test sets. The one stochastic stage, LLM generation, is
-pinned (model + temperature 0) and judged by its validation outcome rather than
-exact wording; all prompts and responses are persisted verbatim for audit.
+```bash
+pip install -r requirements.txt
+pytest                             # unit tests
+python src/operating_points.py     # recall at each false-alarm budget
+python src/audit_reports.py        # re-audit the 50 AI reports
+python src/run_lofo.py --plot-only # redraw the unseen-attack chart
+```
+
+To rebuild everything, download the corrected CICIDS2017 CSVs into `data/` (or
+set `CICIDS_DIR`), then run the notebooks in order:
+
+| Notebook | What it does | Time on a laptop |
+| --- | --- | --- |
+| [01_eda_and_split](notebooks/01_eda_and_split.ipynb) | Checks and cleans the data, makes the split | minutes |
+| [02_modeling](notebooks/02_modeling.ipynb) | Trains and compares the models, tests unseen attacks | 1 to 2 hours |
+| [03_analyst_layer](notebooks/03_analyst_layer.ipynb) | Generates and checks the AI reports (needs `ANTHROPIC_API_KEY`) | minutes |
+
+`requirements-lock.txt` lists the exact original environment (Python 3.14).
+Saved metrics are in `results/`, with earlier versions in `results/history/`.
+
+## AI assistance
+
+Claude (Anthropic) helped draft the original code scaffolding, and later the
+command-line scripts, tests and this README. Claude also writes the alert
+reports this project evaluates.

@@ -1,8 +1,14 @@
-.venv/
+# Data and fitted models (too large to commit)
+data/
 *.parquet
 *.gz
 *.joblib
+
+# Python
 .venv/
 __pycache__/
+.pytest_cache/
 .ipynb_checkpoints/
+
+
 .DS_Store

@@ -5,7 +5,8 @@ Implements four additions to the LR/RF baseline pipeline:
   1. PyTorch MLP benchmark: weighted cross-entropy vs. focal loss
   2. Leave-one-attack-family-out (LOFO) generalization experiment
   3. Operating-point analysis: recall at fixed false-positive rates
-  4. Temporal-split robustness check (day-based via source_file)
+  4. Temporal-split helpers (day-based via source_file); not yet run, so no
+     reported result uses them
 
 Conventions (match EDA scaffold):
   RANDOM_STATE = 320, shared stratified split, scaler fit on train only
