@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Intrusion alert triage</title>
-<meta name="claude:search" content="A demo of a network intrusion detection project. It shows how mislabeled port scans in a public dataset made a model look wrong, results before and after fixing the labels, and the attacks it still misses. Then a person triages 50 saved alerts with model evidence and AI reports. White page, black type, blue bars, yellow highlight. Also: SOC triage demo, SHAP explanation viewer.">
+<meta name="claude:search" content="A demo of a network intrusion detection project. It shows how mislabeled port scans in a public dataset made a model look wrong, results before and after fixing the labels, and a simple rule that catches port scans the model can miss. Then a person triages 50 saved alerts with model evidence and AI reports. White page, black type, blue bars, yellow highlight. Also: SOC triage demo, SHAP explanation viewer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
@@ -54,7 +54,7 @@ select{width:100%;padding:0 10px}label{display:block;font-weight:600;font-size:1
 <body>
 <header>
 <h1>The false alarms were real attacks</h1>
-<p>This intrusion detector looked almost perfect on a public benchmark. Checking its mistakes showed that the benchmark was wrong, and where the model still fails. <a href="#alerts">Skip to the 50 alerts</a></p>
+<p>This intrusion detector looked almost perfect on a public benchmark. Checking its mistakes showed that the benchmark was wrong, and where the model needs help. <a href="#alerts">Skip to the 50 alerts</a></p>
 </header>
 <main>
 <section class="two">
@@ -71,11 +71,11 @@ select{width:100%;padding:0 10px}label{display:block;font-weight:600;font-size:1
 <p class="note">Tested on held-out traffic from the same lab network. Fixing the labels also adds the scans to the attacks each model is tested on.</p>
 </section>
 <section>
-<h2>It still misses most port scans it has never seen</h2>
-<p class="lead">Share of attacks caught when that type was left out of training, at about a 1% false-alarm rate. Longer is better.</p>
-<div class="key"><span>Without port data</span><span class="b">With port data</span></div>
+<h2>Port scans it has never seen are a gamble. A simple count catches them.</h2>
+<p class="lead">Share of port scans caught when scans were left out of training, at a 1% false-alarm rate. The model’s bar is a range, because the result swings with which random trees it grew.</p>
+<div class="key"><span>Random forest, no ports</span><span class="b">Rule: about 10 ports a minute</span></div>
 <div id="unseen"></div>
-<p class="note">Likely reason: one scan record looks harmless alone. The model cannot see one machine trying many ports. When scans are in its training data, it catches over 99.9% of them.</p>
+<p class="note">The rule uses no machine learning. It flags a machine that contacts more than about 10 different ports in a minute. A slow scan, or one spread over many machines, could slip under it. When scans are in its training data, the model catches over 99.9% of them.</p>
 </section>
 <section id="alerts">
 <h2>Would you escalate this alert?</h2>
@@ -116,11 +116,11 @@ const pct=v=>(v>=.99||v<.1?(v*100).toFixed(1):Math.round(v*100))+'%',per=v=>{con
 $('real').textContent=S.real;$('alarms').textContent=S.alarms;
 $('dots').setAttribute('aria-label',S.real+' of '+S.alarms+' false alarms were real port scans');
 $('dots').append(...Array.from({length:S.alarms},(_,i)=>el('i',i<S.real?'':'no')));
-const pairs=(id,rows,max)=>$(id).append(...rows.map(([n,a,b,ta,tb])=>{const r=el('div','hb'),d=el('div');
- for(const [c,v,t] of [['a',a,ta],['b',b,tb]]){const l=el('div',c),i=el('i');i.style.width='calc((100% - 4.5em)*'+v/max+')';l.append(i,t);d.append(l)}
+const pairs=(id,rows,max)=>$(id).append(...rows.map(([n,a,b,ta,tb,lo])=>{const r=el('div','hb'),d=el('div');
+ for(const [c,v,t,from=0] of [['a',a,ta,lo],['b',b,tb]]){const l=el('div',c),i=el('i');i.style.width='calc((100% - 5.5em)*'+(v-from)/max+')';i.style.marginInlineStart='calc((100% - 5.5em)*'+from/max+')';l.append(i,t);d.append(l)}
  r.append(el('span','',n),d);return r}));
 pairs('models',S.models.map(m=>[m.name,1-m.before,1-m.after,per(m.before),per(m.after)]),Math.max(...S.models.map(m=>1-m.before)));
-pairs('unseen',S.unseen.map(u=>[u.name,u.no_ports,u.ports,pct(u.no_ports),pct(u.ports)]),1);
+pairs('unseen',S.unseen.map(u=>[u.name,u.high,u.rule,Math.round(u.low*100)+' to '+Math.round(u.high*100)+'%',pct(u.rule),u.low]),1);
 for(const [v,t] of groups){const o=el('option','',t);o.value=v;$('group').append(o)}
 const list=()=>{$('list').replaceChildren(...shown.map((a,i)=>{const li=el('li'),b=el('button'),c=calls[a.id];b.setAttribute('aria-current',i===cur);
  b.append(el('span','','Alert '+a.id),el('span','',Math.round(a.score*100)+'%'),el('small','','Port '+a.port+(c?(c===(attack(a.fixed)?'attack':'benign')?', you were right':', you were wrong'):'')));

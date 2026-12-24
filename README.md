@@ -28,14 +28,24 @@ regression still trails at 77 to 79%.
 **The result holds on later traffic.** Trained on the first 80% of each day's
 traffic in each class and tested on the last 20%, the random forest catches 99.9%.
 
-**A new kind of attack can still get through.** I removed one attack type at a
-time from training. About 1% of benign traffic is flagged in each test:
+**Port scans it has never seen are a gamble, and a simple count catches them.** I
+left whole attack types out of training. Botnet traffic was still caught (98% at
+about 1% false alarms, from one training run). Port scan results depended on which 200 random trees made
+up the forest, so the table gives the middle 90% of 100 redraws of those trees:
 
-| Attack left out of training | Caught, all features | Caught, no ports |
+| Caught at 1% false alarms, scans left out of training | Friday scans | Thursday scans |
 | --- | --- | --- |
-| Botnet | 99.7% | 97.8% |
-| Port scan, Friday | 7.0% | 11.2% |
-| Port scan, Thursday (mislabeled) | 51.4% | 2.1% |
+| Random forest, no ports | 11% to 90% | 20% to 94% |
+| Random forest, all features | 7% to 56% | 4% to 83% |
+| No ports, repeated flows removed from training | 48% to 82% | 10% to 99% |
+| No ports, plus a count of ports each machine contacted | 1% to 3% | 2% to 36% |
+| **That count alone, as a rule with no model** | **99.8%** | **99.9%** |
+
+The rule flags a machine that contacts more than about 10 ports in a minute. The
+count did not help inside the forest, probably because almost no attack in the
+remaining training data has a high one. So the better design is the model for
+attacks it was trained on, plus the rule for scans. At 0.1% false alarms the
+forest catches under 2% of either scan, and the rule catches 97% and 55%.
 
 On the released labels, DDoS, DoS Hulk and FTP brute force were all caught when
 left out, but similar attacks remained in training.
@@ -56,8 +66,8 @@ explained the attack away as likely benign.
 ![The demo: false alarms that were real attacks, and results before and after the label fix](figures/demo.png)
 
 Download [`demo/index.html`](demo/index.html) and open it in a browser. It shows
-the mislabeled scans, results before and after the fix, and the attacks the model
-still misses. Then you triage 50 saved alerts using the original model's evidence
+the mislabeled scans, results before and after the fix, and how a simple rule
+catches the scans the model can miss. Then you triage 50 saved alerts using the original model's evidence
 and AI reports, and see the answer and the retrained model's score.
 
 ## How it works
@@ -83,6 +93,8 @@ and AI reports, and see the answer and the retrained model's score.
 
 - **One lab network.** Scores this high say the lab attacks are easy to separate,
   not that the model would do this well on a real network.
+- **The scan rule was tested on two fast scans.** Each came mostly from one machine.
+  A slow scan, or one spread over many machines, would stay under the limit.
 - **"Later traffic" is later the same day.** Each attack type ran on only one or
   two days, so a test on a different week is not possible with this dataset.
 - **Only the Thursday scans were relabeled.** The authors' newer release has other
@@ -115,6 +127,7 @@ set `CICIDS_DIR`), then run the notebooks in order:
 
 The notebooks use the labels as released. To apply the label fix and retrain,
 run `python src/train_fixed_labels.py` (about 100 minutes on four CPU cores).
+`python src/port_scan_tests.py` repeats the port scan tests (about 35 minutes).
 
 `requirements-lock.txt` lists the exact original environment (Python 3.14).
 Saved metrics are in `results/`, with earlier versions in `results/history/`.

@@ -32,4 +32,6 @@ def test_alerts_are_matched_to_the_right_test_flows(scores):
 def test_story_matches_the_readme(scores):
     story = build_story(scores)
     assert (story["real"], story["alarms"]) == (328, 330)
-    assert len(story["models"]) == 6 and len(story["unseen"]) == 3
+    assert len(story["models"]) == 6
+    shown = [[round(u[k], 3) for k in ("low", "high", "rule")] for u in story["unseen"]]
+    assert shown == [[0.108, 0.899, 0.998], [0.195, 0.943, 0.999]]

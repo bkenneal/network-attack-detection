@@ -25,8 +25,8 @@ MODELS = {"RF-FULL": "Random forest", "RF-STRICT": "Random forest, no ports",
           "MLP-focal-STRICT": "Neural network, no ports",
           "LR-FULL": "Logistic regression",
           "LR-STRICT": "Logistic regression, no ports"}
-UNSEEN = {"Bot": "Botnet traffic", "PortScan": "Port scans, Friday",
-          "Infiltration - PortScan": "Port scans, Thursday"}
+SCANS = {"PortScan": "Port scans, Friday",
+         "Infiltration - PortScan": "Port scans, Thursday"}
 
 
 def load_scores() -> dict:
@@ -43,17 +43,20 @@ def build_story(s: dict) -> dict:
     ops = pd.read_csv(RESULTS / "results_heldout_operating_points.csv")
     recall = (ops[ops.budget_fpr == 0.001]
               .pivot(index="model", columns="evaluation", values="recall_median"))
-    unseen = (pd.read_csv(RESULTS / "results_lofo_fixed_labels.csv")
-              .pivot(index="scored_family", columns="feature_set", values="detected_over"))
+    tests = pd.read_csv(RESULTS / "results_port_scan_tests.csv")
+    tests = tests[(tests.flows_counted == "all") & (tests.budget_fpr == 0.01)
+                  & tests.feature_set.isin(["-", "STRICT"])].set_index(["test", "scored_family"])
     return {
         "alarms": int(alarms.sum()), "real": int((alarms & (s["attack"] == 1)).sum()),
         "models": [{"name": label,
                     "before": float(recall.loc[m, "original labels, random split"]),
                     "after": float(recall.loc[m, "fixed labels, random split"])}
                    for m, label in MODELS.items()],
-        "unseen": [{"name": label, "ports": float(unseen.loc[f, "FULL"]),
-                    "no_ports": float(unseen.loc[f, "STRICT"])}
-                   for f, label in UNSEEN.items()],
+        "unseen": [{"name": label,
+                    "low": float(tests.loc[("no change", f), "caught_p5"]),
+                    "high": float(tests.loc[("no change", f), "caught_p95"]),
+                    "rule": float(tests.loc[("port-count rule, no model", f), "caught"])}
+                   for f, label in SCANS.items()],
     }
 
 

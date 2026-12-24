@@ -1,0 +1,57 @@
+test,feature_set,flows_counted,scored_family,flows,budget_fpr,caught,caught_p5,caught_p95
+"port-count rule, no model",-,all,PortScan,159023,0.001,0.9733,0.9733,0.9733
+"port-count rule, no model",-,all,PortScan,159023,0.01,0.9975,0.9975,0.9975
+"port-count rule, no model",-,all,Infiltration - PortScan,68562,0.001,0.5497,0.5497,0.5497
+"port-count rule, no model",-,all,Infiltration - PortScan,68562,0.01,0.9993,0.9993,0.9993
+"port-count rule, no model",-,distinct,PortScan,1670,0.001,0.8323,0.8323,0.8323
+"port-count rule, no model",-,distinct,PortScan,1670,0.01,0.8467,0.8467,0.8467
+"port-count rule, no model",-,distinct,Infiltration - PortScan,6027,0.001,0.451,0.451,0.451
+"port-count rule, no model",-,distinct,Infiltration - PortScan,6027,0.01,0.9998,0.9998,0.9998
+no change,STRICT,all,PortScan,159023,0.001,0.0043,0.0042,0.0083
+no change,STRICT,all,PortScan,159023,0.01,0.7614,0.1084,0.8995
+no change,STRICT,all,Infiltration - PortScan,68562,0.001,0.007,0.0057,0.0098
+no change,STRICT,all,Infiltration - PortScan,68562,0.01,0.6316,0.1953,0.9431
+no change,STRICT,distinct,PortScan,1670,0.001,0.4088,0.3842,0.5444
+no change,STRICT,distinct,PortScan,1670,0.01,0.8646,0.7294,0.8847
+no change,STRICT,distinct,Infiltration - PortScan,6027,0.001,0.0761,0.0604,0.098
+no change,STRICT,distinct,Infiltration - PortScan,6027,0.01,0.6497,0.2869,0.9254
+repeats removed from training,STRICT,all,PortScan,159023,0.001,0.004,0.0024,0.0175
+repeats removed from training,STRICT,all,PortScan,159023,0.01,0.7239,0.484,0.8247
+repeats removed from training,STRICT,all,Infiltration - PortScan,68562,0.001,0.0071,0.0057,0.0096
+repeats removed from training,STRICT,all,Infiltration - PortScan,68562,0.01,0.9239,0.0996,0.991
+repeats removed from training,STRICT,distinct,PortScan,1670,0.001,0.3671,0.2258,0.4327
+repeats removed from training,STRICT,distinct,PortScan,1670,0.01,0.8543,0.6935,0.8888
+repeats removed from training,STRICT,distinct,Infiltration - PortScan,6027,0.001,0.07,0.0628,0.0992
+repeats removed from training,STRICT,distinct,Infiltration - PortScan,6027,0.01,0.8913,0.3313,0.9591
+port count added,STRICT,all,PortScan,159023,0.001,0.0033,0.0013,0.0041
+port count added,STRICT,all,PortScan,159023,0.01,0.0242,0.0098,0.0263
+port count added,STRICT,all,Infiltration - PortScan,68562,0.001,0.0054,0.0046,0.0089
+port count added,STRICT,all,Infiltration - PortScan,68562,0.01,0.3606,0.02,0.361
+port count added,STRICT,distinct,PortScan,1670,0.001,0.315,0.1189,0.3799
+port count added,STRICT,distinct,PortScan,1670,0.01,0.7135,0.4483,0.7141
+port count added,STRICT,distinct,Infiltration - PortScan,6027,0.001,0.0565,0.0499,0.0725
+port count added,STRICT,distinct,Infiltration - PortScan,6027,0.01,0.9223,0.1761,0.9178
+no change,FULL,all,PortScan,159023,0.001,0.005,0.0028,0.0196
+no change,FULL,all,PortScan,159023,0.01,0.477,0.0681,0.5552
+no change,FULL,all,Infiltration - PortScan,68562,0.001,0.0117,0.0065,0.0178
+no change,FULL,all,Infiltration - PortScan,68562,0.01,0.7435,0.0414,0.8348
+no change,FULL,distinct,PortScan,159016,0.001,0.0049,0.0028,0.0195
+no change,FULL,distinct,PortScan,159016,0.01,0.4732,0.068,0.5552
+no change,FULL,distinct,Infiltration - PortScan,68557,0.001,0.0116,0.0065,0.0177
+no change,FULL,distinct,Infiltration - PortScan,68557,0.01,0.7391,0.0414,0.8348
+repeats removed from training,FULL,all,PortScan,159023,0.001,0.0154,0.0046,0.0241
+repeats removed from training,FULL,all,PortScan,159023,0.01,0.1457,0.0595,0.1627
+repeats removed from training,FULL,all,Infiltration - PortScan,68562,0.001,0.0113,0.0083,0.022
+repeats removed from training,FULL,all,Infiltration - PortScan,68562,0.01,0.0629,0.0442,0.0675
+repeats removed from training,FULL,distinct,PortScan,159016,0.001,0.0153,0.0045,0.0238
+repeats removed from training,FULL,distinct,PortScan,159016,0.01,0.1449,0.0595,0.1627
+repeats removed from training,FULL,distinct,Infiltration - PortScan,68557,0.001,0.0112,0.0083,0.022
+repeats removed from training,FULL,distinct,Infiltration - PortScan,68557,0.01,0.0628,0.0441,0.0674
+port count added,FULL,all,PortScan,159023,0.001,0.0123,0.0032,0.0207
+port count added,FULL,all,PortScan,159023,0.01,0.0426,0.0255,0.0442
+port count added,FULL,all,Infiltration - PortScan,68562,0.001,0.0179,0.0084,0.0414
+port count added,FULL,all,Infiltration - PortScan,68562,0.01,0.813,0.0314,0.8131
+port count added,FULL,distinct,PortScan,159016,0.001,0.0122,0.0032,0.0206
+port count added,FULL,distinct,PortScan,159016,0.01,0.0426,0.0255,0.0441
+port count added,FULL,distinct,Infiltration - PortScan,68557,0.001,0.0177,0.0084,0.0414
+port count added,FULL,distinct,Infiltration - PortScan,68557,0.01,0.8131,0.0314,0.8131
