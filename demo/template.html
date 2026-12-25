@@ -3,144 +3,237 @@
 <head>
 <meta charset="utf-8">
 <title>Intrusion alert triage</title>
-<meta name="claude:search" content="A demo of a network intrusion detection project. It shows how mislabeled port scans in a public dataset made a model look wrong, results before and after fixing the labels, and a simple rule that catches port scans the model can miss. Then a person triages 50 saved alerts with model evidence and AI reports. White page, black type, blue bars, yellow highlight. Also: SOC triage demo, SHAP explanation viewer.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="The illustrated story of a network intrusion detection project. It follows one infected computer scanning a lab network, shows how mislabeled port scans in a public dataset made a model look wrong, results before and after fixing the labels, and a simple rule that catches scans the model can miss. Then a person triages 50 saved alerts with model evidence and AI reports. Sky blue, navy and orange. Also: SOC triage demo, SHAP explanation viewer, data story.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..115,400..750&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#56616c,#a7b2bd);--line:light-dark(#dde2e6,#2b333b);--pick:light-dark(#eef2f5,#1d242b);--up:light-dark(#c2410c,#fb8a4c);--down:light-dark(#1b5e9b,#6cb0ee);--key:#ffd84a;--mute:light-dark(#aab4bd,#5d6974)}
+:root{color-scheme:light dark;--sky:light-dark(#7bafd4,#5c97c2);--navy:#13294b;--bg:light-dark(#fff,#0f1e36);--ink:light-dark(#13294b,#e9f1f8);--soft:light-dark(#4a5d7a,#a9bcd2);--line:light-dark(#d3dee9,#2b3f5e);--tint:light-dark(#e9f1f7,#162946);--deep:light-dark(#13294b,#081425);--hot:light-dark(#d2420a,#ff7d42);--cool:light-dark(#3d7ba8,#7bafd4);--mute:light-dark(#a3b5c8,#5b7190)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-header,main,footer{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
-header{padding-block:32px 28px}
-a{color:var(--down)}
-main{border-top:1px solid var(--line)}
-section{padding-block:32px;border-bottom:1px solid var(--line)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 48px;align-items:center}
-h1{font-size:clamp(30px,4.4vw,44px);line-height:1.08;font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
-h2{font-size:24px;line-height:1.2;margin:0}h4{font-size:16px;margin:26px 0 8px}
-p{margin:0;max-width:68ch}header p,footer{color:var(--soft)}
-.triage{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;margin-top:24px}
-.big{font-size:clamp(44px,7vw,72px);font-weight:800;line-height:1;letter-spacing:-.03em;margin-bottom:12px}.big span{background:var(--key);color:#101418;padding:0 .12em}
-#dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:5px}#dots i{aspect-ratio:1;border-radius:50%;background:var(--key);border:1px solid light-dark(#b38f00,#ffd84a)}#dots i.no{background:transparent;border:2px solid var(--soft)}
-.hb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.hb div div{display:flex;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.3;margin-block:2px}.hb i{height:12px;min-width:2px;flex:none}
-.hb .a i{background:var(--mute)}.hb .b i{background:var(--down)}.hb .b{font-weight:700}
-.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:14px 0 8px}.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-inline-end:7px;vertical-align:-1px;background:var(--mute)}.key .b::before{background:var(--down)}
-.lead{color:var(--soft);margin-top:8px}.note{color:var(--soft);font-size:14px;margin-top:12px}
-button,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
-select{width:100%;padding:0 10px}label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
-:focus-visible{outline:3px solid var(--down);outline-offset:2px}
-#list{list-style:none;margin:10px 0 0;padding:0;max-height:640px;overflow-y:auto}
-#list button{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 10px}
-#list button[aria-current=true]{background:var(--pick);font-weight:700}
-#list small{color:var(--soft);font-size:13px;font-weight:400;grid-column:1/-1}
-.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
-.top p{color:var(--soft)}#score{font-size:44px;font-weight:800;line-height:1;text-align:end}#score small{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:4px}
-.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);gap:14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
-.row span small{color:var(--soft);display:block;font-size:13px}
-.bar{position:relative;height:26px}.bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--soft)}
-.bar i{position:absolute;top:5px;height:16px}.axis{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-left:calc(42.3% + 6px)}
-.axis b:first-child{color:var(--down)}.axis b:last-child{color:var(--up);text-align:end}
-.calls{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.calls button{padding:0 20px;font-weight:700}.calls button:hover{background:var(--pick)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,7vw,96px) max(5vw,20px)}.in{max-width:1180px;margin:auto}
+h1,h2,h3{font-stretch:112%;font-weight:700;letter-spacing:-.018em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6.6vw,84px);line-height:.98}
+h2{font-size:clamp(28px,3.6vw,44px);line-height:1.1;max-width:20em}
+h3{font-size:19px;line-height:1.3;letter-spacing:-.005em}
+p{margin:0;max-width:64ch;text-wrap:pretty}p+p{margin-top:14px}
+h2+p{margin-top:18px}.soft,.note{color:var(--soft)}.note{font-size:15px;line-height:1.5;margin-top:18px}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 72px;align-items:center}
+.split.top{align-items:start}
+
+.hero{background:var(--sky);color:var(--navy);padding-block:20px 0}
+.hero nav{display:flex;gap:4px 24px;overflow-x:auto;font-size:15px;font-weight:600;margin-bottom:clamp(32px,4.4vw,60px);scrollbar-width:none}
+.hero nav a{flex:none;padding:10px 0;text-decoration:none}.hero nav a:hover{text-decoration:underline}
+.lede{display:grid;gap:22px 56px;align-items:end}.lede p{font-size:clamp(18px,1.6vw,20px);line-height:1.5}
+@media(min-width:960px){.lede{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}}
+.scan{margin:clamp(28px,4vw,52px) calc(-1*max(5vw,20px)) 0;position:relative}
+.scan canvas{display:block;width:100%;height:clamp(300px,34vw,460px)}
+.tag{position:absolute;top:8px;margin:0!important;font-size:15px;line-height:1.35;font-weight:600;max-width:17em;padding-inline:max(5vw,20px) 0}
+.tag.r{text-align:end;padding-inline:0 14px}
+.hours{position:relative;height:36px;margin-inline:calc(-1*max(5vw,20px));font-size:14px;font-weight:600}.hours span{position:absolute;top:7px;transform:translateX(-50%)}
+.cap{background:var(--deep);color:#e9f1f8;margin-inline:calc(-1*max(5vw,20px));padding:14px max(5vw,20px);font-size:15px;line-height:1.5}
+.cap p{max-width:1180px;margin:auto}
+@media(prefers-reduced-motion:no-preference){.scan canvas{animation:sweep 2.4s cubic-bezier(.3,0,.3,1)}@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.day{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.day b{grid-row:span 2}.day div{display:flex;height:22px}.day i{display:block;height:100%}.day span{font-size:15px;color:var(--soft);line-height:1.4}
+.k{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin-bottom:14px}.k span::before{content:"";display:inline-block;width:13px;height:13px;margin-inline-end:8px;vertical-align:-1px;background:var(--c)}
+
+.deep{background:var(--deep);color:#e9f1f8;--soft:#a9bcd2}
+.huge{white-space:nowrap;font-size:clamp(72px,10vw,126px);line-height:.9;font-weight:750;font-stretch:112%;letter-spacing:-.045em;margin-bottom:24px;max-width:none}.huge small{font-size:.36em;letter-spacing:-.02em;font-weight:600;margin-inline-start:.25em}
+#dots{display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:clamp(3px,.5vw,7px)}#dots i{aspect-ratio:1;border-radius:50%;background:#ff7d42}#dots i.no{background:none;border:2px solid #a9bcd2}
+
+.hb{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.hb div div{display:flex;align-items:center;gap:9px;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.3;margin-block:3px}.hb i{height:14px;min-width:3px;flex:none;background:var(--c)}.hb .b{font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px;margin-top:44px;padding-top:26px;border-top:2px solid var(--ink)}
+.facts p{font-size:16px;line-height:1.5;margin-top:6px;color:var(--soft)}
+.tint{background:var(--tint)}
+.chart{margin-top:44px}.chart svg{display:block;margin-top:8px;width:100%;height:clamp(300px,34vw,420px);font:600 14px Archivo,system-ui,sans-serif;overflow:visible}
+
+.open{display:grid;gap:18px 72px}.open p{margin:0}@media(min-width:860px){.open{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end}}
+.ai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 72px;margin-top:36px}
+.ai b{display:block;font-size:clamp(40px,5vw,62px);line-height:1;font-stretch:112%;letter-spacing:-.03em;margin-bottom:10px}
+.ai .bad b{color:var(--hot)}
+.try{margin-top:56px;padding-top:32px;border-top:2px solid var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin:24px 0 14px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+button,select{font:inherit;font-size:16px;color:inherit;min-height:46px;border-radius:6px;border:1px solid var(--mute);background:var(--bg);cursor:pointer}select{padding:0 12px;max-width:100%}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+#list button{width:100%;min-height:44px;padding:0;font-size:15px;font-weight:600;border-color:transparent;background:var(--tint);font-variant-numeric:tabular-nums}
+#list button:hover{border-color:var(--ink)}#list button[aria-current=true]{background:var(--ink);color:var(--bg)}
+#list button.ok:not([aria-current=true]){box-shadow:inset 0 -5px var(--cool)}#list button.bad:not([aria-current=true]){box-shadow:inset 0 -5px var(--hot)}
+.case{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;margin-top:30px}
+.head{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}.head h3{font-size:26px}
+#score{flex:none;font-size:46px;font-weight:750;line-height:1;text-align:end;letter-spacing:-.03em}#score small{display:block;font-size:14px;font-weight:600;letter-spacing:0;color:var(--soft);margin-top:5px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.35}.row small{color:var(--soft);display:block;font-size:14px}
+.bar{position:relative;height:26px}.bar::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--soft)}.bar i{position:absolute;top:5px;height:16px}
+.axis{display:flex;justify-content:space-between;font-size:14px;font-weight:600;padding-inline-start:calc(46.5% + 7px);margin:10px 0 6px}.axis b:first-child{color:var(--cool)}.axis b:last-child{color:var(--hot);text-align:end}
+.say h3{margin-top:22px}.say h3:first-child{margin-top:0}.say p{margin-top:6px}
+.calls{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.calls button{padding:0 22px;font-weight:700}#attack,#benign{flex:1;border:2px solid var(--ink)}#attack:hover,#benign:hover{background:var(--tint)}
 #next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#answer{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:10px}#answer strong{font-size:19px}
-#answer.fixed strong{background:var(--key);color:#101418;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#answer p+p{margin-top:8px}footer{padding-block:36px 44px;font-size:14px}[hidden]{display:none!important}
-@media(max-width:820px){.two,.triage{grid-template-columns:minmax(0,1fr)}.triage{gap:20px}.hb{grid-template-columns:minmax(0,1fr)}#list{max-height:220px}#score{text-align:start}.row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.axis{margin-left:calc(47.6% + 6px)}}
+#answer{padding:20px 22px;border-radius:6px;background:var(--tint);margin-top:12px}#answer strong{font-size:21px;font-stretch:112%;line-height:1.25}#answer.fixed{background:var(--hot);color:light-dark(#fff,#13294b)}#answer p{font-size:16px;margin-top:0}#answer p+p{margin-top:8px}
+#tally{font-weight:600;font-size:15px}
+.end{background:var(--sky);color:var(--navy);--soft:var(--navy);--ink:var(--navy)}.end .facts{border-color:var(--navy)}
+footer{background:var(--deep);color:#a9bcd2;font-size:15px;padding-block:32px!important}footer p{max-width:90ch}
+[hidden]{display:none!important}
+@media(min-width:561px){#list{grid-template-columns:repeat(10,minmax(0,1fr))}}@media(min-width:1000px){#list{grid-template-columns:repeat(25,minmax(0,1fr))}}
+@media(max-width:860px){.split,.case{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(max-width:560px){body{font-size:16px}.hb,.ai{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:minmax(0,1fr)}.day b{grid-row:auto}.tag{font-size:14px;max-width:none}#calm{display:none}.head{gap:10px}#score{font-size:38px;letter-spacing:-.02em}}
 </style>
 </head>
 <body>
-<header>
-<h1>The false alarms were real attacks</h1>
-<p>This intrusion detector looked almost perfect on a public benchmark. Checking its mistakes showed that the benchmark was wrong, and where the model needs help. <a href="#alerts">Skip to the 50 alerts</a></p>
+<header class="band hero"><div class="in">
+<nav aria-label="Sections"><a href="#data">The data</a><a href="#mistakes">The mistakes</a><a href="#fix">The fix</a><a href="#unseen">The blind spot</a><a href="#ai">The AI</a><a href="#alerts">Try 50 alerts</a><a href="#lessons">What it shows</a></nav>
+<div class="lede"><h1>The false alarms were real attacks</h1>
+<p>This capstone project trained models to find attacks in 2.1 million records of network traffic. Checking the best model’s mistakes led to 68,562 mislabeled records in a public benchmark dataset, and changed what the project could claim.</p></div>
+</div>
+<div class="scan"><canvas id="scan" role="img" aria-label="Ports contacted by one infected computer on Thursday 6 July 2017. It contacts a handful of ports a minute all day, except from 2:33 to 2:34 pm and 3:05 to 3:46 pm, when it contacts up to about 1,000."></canvas>
+<p class="tag" id="calm" style="left:0">An ordinary day: a handful of ports each minute</p><p class="tag r" id="wall">3:05 pm: up to 1,000 ports a minute</p></div>
+<div class="hours" id="hours" aria-hidden="true"></div>
+<div class="cap"><p>One infected computer on Thursday, 6 July 2017. Each mark is a group of ports it contacted that minute, low numbers at the bottom. A port is like a numbered door on a computer, and trying hundreds of doors is called a port scan. The dataset labels every orange mark as harmless.</p></div>
 </header>
 <main>
-<section class="two">
-<div><p class="big"><span id="real"></span> of <b id="alarms"></b></p>
-<h2>“false alarms” were port scans</h2>
-<p class="lead">Each dot is an alert the original model raised on traffic the dataset calls harmless. The yellow ones were scans, almost all from an infected machine inside the network. The dataset mislabels 68,562 of these records.</p></div>
+<section class="band" id="data"><div class="in split">
+<div><h2>Can a model catch attacks, and can an AI explain them honestly?</h2>
+<p>Security analysts face more alerts than they can read. This project tests two kinds of help: a model that flags suspicious traffic, and an AI assistant that explains each flag.</p>
+<p>The data is CICIDS2017, a week of ordinary traffic and staged attacks recorded in a lab. Each record is one connection, described by 75 measurements such as its length and packet sizes. Three kinds of model learned from it: logistic regression, a random forest and a neural network.</p></div>
+<div><div class="k"><span style="--c:var(--mute)">Harmless</span><span style="--c:var(--cool)">Attack</span><span style="--c:var(--hot)">Attack labeled harmless</span></div><div id="week"></div></div>
+</div></section>
+
+<section class="band deep" id="mistakes"><div class="in split">
+<div><p class="huge"><span id="real"></span><small>of&nbsp;<span id="alarms"></span></small></p>
+<h2>“mistakes” were the model getting it right</h2>
+<p>The random forest caught 99.8% of attacks while flagging about 1 in 1,000 harmless records. That left 330 false alarms in the test data, one for each dot.</p>
+<p>The orange ones were port scans, almost all from the infected computer above. The dataset’s authors describe these scans in later documentation, but this release still labels them harmless.</p></div>
 <div id="dots" role="img"></div>
-</section>
-<section>
-<h2>Fixing the labels closed most of the gap between models</h2>
-<p class="lead">Attacks missed out of every 1,000, at a 0.1% false-alarm rate. Shorter is better.</p>
-<div class="key"><span>Labels as released</span><span class="b">Labels fixed, model retrained</span></div>
-<div id="models"></div>
-<p class="note">Tested on held-out traffic from the same lab network. Fixing the labels also adds the scans to the attacks each model is tested on.</p>
-</section>
-<section>
-<h2>Port scans it has never seen are a gamble. A simple count catches them.</h2>
-<p class="lead">Share of port scans caught when scans were left out of training, at a 1% false-alarm rate. The model’s bar is a range, because the result swings with which random trees it grew.</p>
-<div class="key"><span>Random forest, no ports</span><span class="b">Rule: about 10 ports a minute</span></div>
-<div id="unseen"></div>
-<p class="note">The rule uses no machine learning. It flags a machine that contacts more than about 10 different ports in a minute. A slow scan, or one spread over many machines, could slip under it. When scans are in its training data, the model catches over 99.9% of them.</p>
-</section>
-<section id="alerts">
-<h2>Would you escalate this alert?</h2>
-<p class="lead">These are 50 saved alerts, each explained by Claude from the original model’s evidence. Make your call, then see what it really was and how the retrained model scores it. Claude cited the evidence correctly 299 times out of 300, but it also explained away all 10 attacks the model missed.</p>
-<div class="triage">
-<div role="group" aria-label="Alerts">
-<label for="group">Show</label>
-<select id="group"></select>
-<ol id="list"></ol>
-</div>
-<article>
-<div class="top"><div><h3 id="title" tabindex="-1" style="font-size:22px;margin:0"></h3><p id="meta"></p></div><div id="score"></div></div>
-<h4>What drove the score</h4>
-<div class="axis"><b>Looks benign</b><b>Looks like an attack</b></div>
-<div id="bars"></div>
-<h4>What the AI analyst wrote</h4>
-<p id="text"></p>
-<h4>What it told the analyst to do</h4>
-<p id="action"></p>
-<h4>Your call</h4>
-<div class="calls"><button id="attack">Attack</button><button id="benign">Benign</button><button id="next" hidden>Next alert</button></div>
-<div id="answer" role="status" hidden></div>
-<p id="tally" style="margin-top:12px;color:var(--soft)"></p>
-</article>
-</div>
-</section>
+</div></section>
+
+<section class="band" id="fix"><div class="in">
+<div class="split top"><div><h2>Fixing the labels overturned two conclusions</h2>
+<p>The project relabeled the scans using the authors’ own rules, then retrained every model. The chart shows how many attacks each one misses out of every 1,000, at a 0.1% false-alarm rate. Shorter is better.</p>
+<p class="note">Tested on held-out traffic from the same lab. The relabeled scans also count among the attacks in the second set of bars.</p></div>
+<div><div class="k"><span style="--c:var(--mute)">Labels as released</span><span style="--c:var(--cool)">Labels fixed, model retrained</span></div><div id="models"></div></div></div>
+<div class="facts"><div><h3>The random forest was not clearly better</h3><p>Its lead over the neural network came from the bad labels. Both now miss fewer than 1 attack in 1,000.</p></div>
+<div><h3>Port numbers were not essential</h3><p>Models without them looked much weaker. With correct labels, the forest and the network do as well either way.</p></div>
+<div><h3>The result holds on later traffic</h3><p>Trained on the first 80% of each day’s traffic and tested on the last 20%, the forest catches 99.9%.</p></div></div>
+</div></section>
+
+<section class="band tint" id="unseen"><div class="in">
+<div class="split top"><div><h2>A new kind of attack is harder, and a simple rule helped</h2>
+<p>Real attackers do things a model has never seen. So the project hid every port scan during training, then tested the forest on them.</p>
+<p>The result was a gamble. It caught anywhere from 11% to 94%, depending on which random trees the forest happened to grow. Counting ports worked far better.</p></div>
+<div><div class="k"><span style="--c:var(--mute)">Random forest, no port data (range)</span><span style="--c:var(--cool)">Port-count rule</span></div><div id="gamble"></div>
+<p class="note">Share of scans caught at a 1% false-alarm rate. At a stricter 0.1%, the rule catches 97% of Friday’s scans and 55% of Thursday’s, and the forest under 2% of either.</p></div></div>
+<div class="chart"><h3>The most ports each computer contacted within a minute, Thursday</h3><svg id="rule" role="img" aria-label="Line chart. Ordinary computers contact about 5 ports a minute. The infected computer jumps to about 1,000 during its scans, far above the rule’s limit of 10."></svg></div>
+<p class="note">The rule flags any machine that contacts more than about 10 ports in a minute. Where a gray line crosses the limit, that is a false alarm. Both scans in the data were fast, so a slow scan could slip under it.</p>
+</div></section>
+
+<section class="band" id="ai"><div class="in">
+<div class="open"><h2>The AI explained the evidence faithfully, even when the evidence was wrong</h2>
+<p>For 50 hard alerts, Claude saw only the six measurements that most influenced the model, and wrote a short report for an analyst. Automated checks compared every report with the evidence.</p></div>
+<div class="ai"><div><b>299 of 300</b><p>cited measurements pointed the way the report said they did. No report cited evidence it had not been given.</p></div>
+<div class="bad"><b>10 of 10</b><p>attacks the original model missed were explained away as probably harmless. A faithful explanation of a wrong answer is still wrong.</p></div></div>
+<div class="try" id="alerts"><h2>Would you escalate this alert?</h2>
+<p>Read the original model’s evidence and the AI’s report, make your call, then see what the traffic really was and how the retrained model scores it.</p>
+<div class="pick"><div><label for="group">Show</label><select id="group"></select></div><p id="tally" role="status"></p></div>
+<ol id="list" aria-label="Alerts"></ol>
+<article class="case">
+<div><div class="head"><div><h3 id="title" tabindex="-1"></h3><p id="meta" class="soft"></p></div><div id="score"></div></div>
+<h3>What drove the score</h3><div class="axis"><b>Harmless</b><b>Attack</b></div><div id="bars"></div></div>
+<div class="say"><h3>What the AI wrote</h3><p id="text"></p><h3>What it told the analyst to do</h3><p id="action"></p>
+<h3>Your call</h3><div class="calls"><button id="attack">Attack</button><button id="benign">Harmless</button></div>
+<div id="answer" role="status" hidden></div><div class="calls"><button id="next" hidden>Next alert</button></div></div>
+</article></div>
+</div></section>
+
+<section class="band end" id="lessons"><div class="in">
+<h2>What the project shows, and what it does not</h2>
+<div class="facts"><div><h3>Check the mistakes, not only the score</h3><p>A 99.8% score hid a labeling error. Checking what the model flagged exposed it, and fixing it changed the conclusions.</p></div>
+<div><h3>Use a model and a rule together</h3><p>The model is strong on attacks it was trained on. A plain count covers fast port scans when the model has not seen one.</p></div>
+<div><h3>Keep a person in the loop</h3><p>The AI’s reports are clear and accurate about the evidence. They cannot tell an analyst that the evidence itself is misleading.</p></div></div>
+<p style="margin-top:40px">All of this comes from one lab network, so scores this high say the staged attacks are easy to separate. They do not say how the model would do on a real company’s traffic. Testing on a second dataset is the natural next step.</p>
+</div></section>
 </main>
-<footer><p>This page replays saved results and does not detect anything live. Traffic comes from the public CICIDS2017 lab capture. The 50 alerts were picked to be hard, so scores here say nothing about overall accuracy.</p></footer>
-<script id="data" type="application/json">__DATA__</script>
+<footer class="band"><div class="in"><p>By bkenneal on GitHub. Built with Python, scikit-learn, PyTorch, SHAP and the Claude API. Claude also helped with the code, found the mislabeled scans and ran the retraining.</p>
+<p>This page replays saved results and does not detect anything live. The 50 alerts were picked to be hard, so results on them say nothing about overall accuracy.</p></div></footer>
+<script id="data-json" type="application/json">__DATA__</script>
 <script>
 {
-const {story:S,alerts:D}=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
-const groups=[['all','All 50 alerts'],['suspicious-benign','Flagged, but labeled benign'],['borderline','Borderline scores'],['missed-attack','Attacks the original model missed'],['TP','Attacks it caught'],['TN-clean','Clean traffic']];
-const calls={};let shown=[],cur=0;
+const {story:S,traffic:T,alerts:D}=JSON.parse(document.getElementById('data-json').textContent),$=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const attack=l=>l!=='BENIGN',nice=l=>l==='Infiltration - PortScan'?'an internal port scan':l==='BENIGN'?'benign traffic':'an attack ('+l+')';
-const pct=v=>(v>=.99||v<.1?(v*100).toFixed(1):Math.round(v*100))+'%',per=v=>{const n=Math.round((1-v)*1000);return n?String(n):'under 1'};
+const clock=m=>((m/60+11)%12|0)+1+(m%60?':'+String(m%60).padStart(2,'0'):'')+(m<720?' am':' pm');
+const OPEN=540,CLOSE=1020;
+
+// The infected computer's day: one column a minute, one row a band of ports.
+const drawScan=()=>{const c=$('scan'),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1,g=c.getContext('2d'),from=w<600?780:OPEN,to=w<600?990:CLOSE,x=m=>(m-from)/(to-from)*w,n=T.infected.bands;
+ c.width=w*r;c.height=h*r;g.scale(r,r);const top=64,band=(h-top)/n;
+ const marks=(rows,fill,mw,mh)=>{g.fillStyle=fill;for(const [m,bs] of Object.entries(rows))if(m>=from&&m<to)for(const b of bs)g.fillRect(x(+m),h-(b+1)*band,mw,mh)};
+ marks(T.infected.ordinary,'#13294b',Math.max(2,x(from+1)*.8),2.5);marks(T.infected.scan,'#d2420a',x(from+1)*.86,band+.4);
+ $('wall').style.right=(w-x(904))+'px';
+ const hours=[];for(let m=from;m<=to;m+=60)hours.push(m);$('hours').replaceChildren(...hours.filter(m=>x(m)>24&&x(m)<w-30).map(m=>{const s=el('span','',clock(m));s.style.left=x(m)+'px';return s}))};
+
+const NAMES={BENIGN:0,Bot:'botnet',PortScan:'port scan',DDoS:'flooding from many machines','Infiltration - PortScan':'port scan labeled harmless',Infiltration:'infiltration','FTP-Patator':'password guessing','SSH-Patator':'password guessing',Heartbleed:'Heartbleed'};
+const plain=k=>NAMES[k]||(k.startsWith('DoS')?'flooding from one machine':'web attacks');
+const total=d=>Object.values(d.labels).reduce((a,b)=>a+b),most=Math.max(...T.week.map(total));
+$('week').append(...T.week.map(d=>{const r=el('div','day'),b=el('div'),hid=d.labels['Infiltration - PortScan']||0,good=d.labels.BENIGN;
+ for(const [v,c] of [[good,'--mute'],[total(d)-good-hid,'--cool'],[hid,'--hot']]){const i=el('i');i.style.cssText='width:'+v/most*100+'%;background:var('+c+')';b.append(i)}
+ const kinds=[...new Set(Object.entries(d.labels).filter(([k])=>k!=='BENIGN').sort((a,b)=>b[1]-a[1]).map(([k])=>plain(k)))].join(', ');
+ r.append(el('b','',d.day),b,el('span','',total(d).toLocaleString('en-US')+' records'+(kinds?': '+kinds:', no attacks')));return r}));
+
 $('real').textContent=S.real;$('alarms').textContent=S.alarms;
 $('dots').setAttribute('aria-label',S.real+' of '+S.alarms+' false alarms were real port scans');
 $('dots').append(...Array.from({length:S.alarms},(_,i)=>el('i',i<S.real?'':'no')));
-const pairs=(id,rows,max)=>$(id).append(...rows.map(([n,a,b,ta,tb,lo])=>{const r=el('div','hb'),d=el('div');
- for(const [c,v,t,from=0] of [['a',a,ta,lo],['b',b,tb]]){const l=el('div',c),i=el('i');i.style.width='calc((100% - 5.5em)*'+(v-from)/max+')';i.style.marginInlineStart='calc((100% - 5.5em)*'+from/max+')';l.append(i,t);d.append(l)}
+
+const per=v=>{const n=Math.round((1-v)*1000);return n?String(n):'under 1'};
+const pairs=(id,rows,max)=>$(id).append(...rows.map(([n,...bars])=>{const r=el('div','hb'),d=el('div');
+ bars.forEach(([from,to,t],k)=>{const l=el('div',k?'b':''),i=el('i');i.style.cssText='--c:var('+(k?'--cool':'--mute')+');width:calc((100% - 5.6em)*'+(to-from)/max+');margin-inline-start:calc((100% - 5.6em)*'+from/max+')';l.append(i,t);d.append(l)});
  r.append(el('span','',n),d);return r}));
-pairs('models',S.models.map(m=>[m.name,1-m.before,1-m.after,per(m.before),per(m.after)]),Math.max(...S.models.map(m=>1-m.before)));
-pairs('unseen',S.unseen.map(u=>[u.name,u.high,u.rule,Math.round(u.low*100)+' to '+Math.round(u.high*100)+'%',pct(u.rule),u.low]),1);
+pairs('models',S.models.map(m=>[m.name,[0,1-m.before,per(m.before)],[0,1-m.after,per(m.after)]]),Math.max(...S.models.map(m=>1-m.before)));
+pairs('gamble',S.unseen.map(u=>[u.name,[u.low,u.high,Math.round(u.low*100)+' to '+Math.round(u.high*100)+'%'],[0,u.rule,(u.rule*100).toFixed(1)+'%']]),1);
+
+const drawRule=()=>{const s=$('rule'),w=s.clientWidth,h=s.clientHeight,L=46,B=h-30,P=26,x=m=>L+(m-OPEN)/(CLOSE-OPEN)*(w-L-4),y=v=>B-Math.log10(v)/3.01*(B-P);
+ const N=(t,a,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e},out=[];
+ for(const v of [1,10,100,1000])out.push(N('line',{x1:L,x2:w,y1:y(v),y2:y(v),stroke:v===10?'var(--ink)':'var(--line)','stroke-width':v===10?2:1,'stroke-dasharray':v===10?'6 5':0}),N('text',{x:L-8,y:y(v)+5,'text-anchor':'end',fill:'var(--soft)'},v.toLocaleString('en-US')));
+ for(let m=OPEN;m<=CLOSE;m+=w<600?120:60)out.push(N('text',{x:x(m),y:h-6,'text-anchor':m===CLOSE?'end':'middle',fill:'var(--soft)'},clock(m)));
+ const path=p=>{let d='',on=0;p.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?'L':'M')+x(OPEN+i*5+2.5).toFixed(1)+' '+y(v).toFixed(1);on=1});return d};
+ const bad=T.machines.filter(m=>m.ip==='192.168.10.8'),odd=T.machines.filter(m=>m.ip==='172.16.0.1');
+ for(const m of T.machines)if(!bad.includes(m)&&!odd.includes(m))out.push(N('path',{d:path(m.ports),fill:'none',stroke:'var(--mute)','stroke-width':1.5}));
+ for(const m of odd)out.push(N('path',{d:path(m.ports),fill:'none',stroke:'var(--cool)','stroke-width':2.5,'stroke-linejoin':'round'}));
+ for(const m of bad)out.push(N('path',{d:path(m.ports),fill:'none',stroke:'var(--hot)','stroke-width':3,'stroke-linejoin':'round'}));
+ out.push(N('text',{x:w,y:y(10)-14,'text-anchor':'end',fill:'var(--ink)',stroke:'var(--tint)','stroke-width':5,'paint-order':'stroke'},w<600?'Limit':'The rule’s limit'),N('text',{x:x(842)-14,y:y(955)+5,'text-anchor':'end',fill:'var(--cool)'},w<600?'Outside attacker':'Outside attacker, 2 pm'),N('text',{x:x(905),y:P-12,'text-anchor':w<600?'end':'start',fill:'var(--hot)'},'Infected computer'));
+ for(const m of odd)m.ports.forEach((v,i)=>{if(v>10)out.push(N('circle',{cx:x(OPEN+i*5+2.5),cy:y(v),r:6,fill:'var(--cool)'}))});
+ s.replaceChildren(...out)};
+const redraw=new ResizeObserver(()=>{drawScan();drawRule()});redraw.observe(document.body);
+
+const FEATURE={'RST Flag Count':'Connection resets','SYN Flag Count':'Connection requests','ACK Flag Count':'Acknowledgments','PSH Flag Count':'Push signals','Bwd PSH Flags':'Push signals in replies','Fwd PSH Flags':'Push signals sent','Dst Port':'Port contacted','Src Port':'Port it came from','Bwd Packet Length Mean':'Average reply size','Bwd Packet Length Std':'Variation in reply size','Bwd Packet Length Max':'Largest reply','Total Length of Bwd Packet':'Total size of replies','Subflow Bwd Bytes':'Reply bytes per burst','Total Bwd packets':'Number of replies','Bwd Packets/s':'Replies per second','Bwd Header Length':'Header size of replies','Bwd Init Win Bytes':'Receiver’s starting window','FWD Init Win Bytes':'Sender’s starting window','Flow IAT Mean':'Average gap between packets','Flow IAT Max':'Longest gap between packets','Flow IAT Min':'Shortest gap between packets','Bwd IAT Mean':'Average gap between replies','Bwd IAT Max':'Longest gap between replies','Bwd IAT Total':'Total time between replies','Fwd IAT Min':'Shortest gap between sent packets','Flow Packets/s':'Packets per second','Fwd Packets/s':'Packets sent per second','Flow Duration':'Length of connection','Packet Length Std':'Variation in packet size','Packet Length Variance':'Variance in packet size','Packet Length Max':'Largest packet','Packet Length Min':'Smallest packet','Fwd Packet Length Max':'Largest packet sent','Total Length of Fwd Packet':'Total size sent','Fwd Header Length':'Header size sent','Fwd Seg Size Min':'Smallest segment sent','Fwd Act Data Pkts':'Sent packets with data','Down/Up Ratio':'Replies per packet sent','Fwd Packet/Bulk Avg':'Packets per bulk send'};
+const groups=[['all','All 50 alerts'],['suspicious-benign','Flagged, but labeled harmless'],['borderline','Borderline scores'],['missed-attack','Attacks the original model missed'],['TP','Attacks it caught'],['TN-clean','Clean traffic']];
+const calls={};let shown=[],cur=0;
+const attack=l=>l!=='BENIGN',nice=l=>l==='Infiltration - PortScan'?'an internal port scan':l==='BENIGN'?'harmless traffic':'an attack ('+l+')';
+const right=a=>(calls[a.id]==='attack')===attack(a.fixed);
 for(const [v,t] of groups){const o=el('option','',t);o.value=v;$('group').append(o)}
-const list=()=>{$('list').replaceChildren(...shown.map((a,i)=>{const li=el('li'),b=el('button'),c=calls[a.id];b.setAttribute('aria-current',i===cur);
- b.append(el('span','','Alert '+a.id),el('span','',Math.round(a.score*100)+'%'),el('small','','Port '+a.port+(c?(c===(attack(a.fixed)?'attack':'benign')?', you were right':', you were wrong'):'')));
- b.onclick=()=>{cur=i;show()};li.append(b);return li}))};
-const reveal=a=>{const box=$('answer'),was=attack(a.fixed),right=(calls[a.id]==='attack')===was,flagged=a.verdict==='ATTACK';
- const s=el('strong','','It was '+nice(a.fixed)+'.');const p=el('p');p.append(s);
- let why='You were '+(right?'right':'wrong')+', and the original model was '+(flagged===was?'right':'wrong')+'. ';
- if(a.fixed!==a.dataset)why+='The dataset labels this flow benign. It came from an infected machine scanning the internal network, and it is one of 68,562 port scan flows this release mislabels. So the model looked wrong when it was right.';
- else if(was&&!flagged)why+='The AI explained the model’s wrong answer convincingly, because it only sees the model’s evidence.';
+const list=()=>{$('list').replaceChildren(...shown.map((a,i)=>{const li=el('li'),b=el('button',calls[a.id]?(right(a)?'ok':'bad'):'',a.id);b.setAttribute('aria-current',i===cur);
+ b.setAttribute('aria-label','Alert '+a.id+(calls[a.id]?(right(a)?', you were right':', you were wrong'):''));b.onclick=()=>{cur=i;show();$('list').children[i].firstChild.focus()};li.append(b);return li}))};
+const reveal=a=>{const box=$('answer'),was=attack(a.fixed),flagged=a.verdict==='ATTACK';
+ const p=el('p');p.append(el('strong','','It was '+nice(a.fixed)+'.'));
+ let why='You were '+(right(a)?'right':'wrong')+', and the original model was '+(flagged===was?'right':'wrong')+'. ';
+ if(a.fixed!==a.dataset)why+='The dataset labels this record harmless, but it is one of the 68,562 mislabeled port scans.';
+ else if(was&&!flagged)why+='The AI explained the wrong answer convincingly, because it only sees the model’s evidence.';
  box.className=a.fixed!==a.dataset?'fixed':'';box.replaceChildren(p,el('p','',why),el('p','','After retraining on fixed labels, the model scores it '+Math.round(a.retrained*100)+'%'+(was&&!flagged?(a.retrained>=.5?', so it now catches this one.':', so it still misses this one.'):'.')));box.hidden=false;$('attack').hidden=$('benign').hidden=true;$('next').hidden=false};
-const tally=()=>{const k=D.filter(a=>calls[a.id]),r=k.filter(a=>(calls[a.id]==='attack')===attack(a.fixed)).length,m=k.filter(a=>(a.verdict==='ATTACK')===attack(a.fixed)).length;
- $('tally').textContent=k.length?'So far: you '+r+' of '+k.length+', the original model '+m+' of '+k.length+'.':''};
+const tally=()=>{const k=D.filter(a=>calls[a.id]),r=k.filter(right).length,m=k.filter(a=>(a.verdict==='ATTACK')===attack(a.fixed)).length;
+ $('tally').textContent=k.length?'So far: you '+r+' of '+k.length+', the original model '+m+' of '+k.length:''};
 const show=()=>{const a=shown[cur];list();$('title').textContent='Alert '+a.id;
  $('meta').textContent=a.src+' to '+a.dst+', port '+a.port;
- $('score').replaceChildren(Math.round(a.score*100)+'%',el('small','','original model’s score'));
+ $('score').replaceChildren(Math.round(a.score*100)+'%',el('small','','model’s attack score'));
  const max=Math.max(...a.features.map(f=>Math.abs(f.shap)));
- $('bars').replaceChildren(...a.features.map(f=>{const r=el('div','row'),n=el('span','',f.name),b=el('div','bar'),i=el('i'),w=Math.abs(f.shap)/max*48;
-  n.append(el('small','','value '+Number(f.value).toLocaleString('en-US',{maximumSignificantDigits:4,useGrouping:!/Port$/.test(f.name)})));
-  i.style.cssText=(f.shap>0?'left:50%':'right:50%')+';width:'+w+'%;background:var('+(f.shap>0?'--up':'--down')+')';
-  b.append(i);b.setAttribute('role','img');b.setAttribute('aria-label',(f.shap>0?'toward attack ':'toward benign ')+Math.abs(f.shap));r.append(n,b);return r}));
+ $('bars').replaceChildren(...a.features.map(f=>{const r=el('div','row'),n=el('span','',FEATURE[f.name]||f.name),b=el('div','bar'),i=el('i'),w=Math.abs(f.shap)/max*48;
+  n.append(el('small','',f.name+': '+Number(f.value).toLocaleString('en-US',{maximumSignificantDigits:4,useGrouping:!/Port$/.test(f.name)})));
+  i.style.cssText=(f.shap>0?'left:50%':'right:50%')+';width:'+w+'%;background:var('+(f.shap>0?'--hot':'--cool')+')';
+  b.append(i);b.setAttribute('role','img');b.setAttribute('aria-label',(f.shap>0?'toward attack ':'toward harmless ')+Math.abs(f.shap));r.append(n,b);return r}));
  $('text').textContent=a.explanation;$('action').textContent=a.action;$('answer').hidden=true;$('attack').hidden=$('benign').hidden=false;$('next').hidden=true;
  if(calls[a.id])reveal(a);tally()};
 const call=v=>{calls[shown[cur].id]=v;list();reveal(shown[cur]);tally();$('next').focus()};

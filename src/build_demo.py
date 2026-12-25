@@ -86,7 +86,8 @@ def build_alerts(s: dict) -> list[dict]:
 
 def main() -> None:
     scores = load_scores()
-    data = {"story": build_story(scores), "alerts": build_alerts(scores)}
+    data = {"story": build_story(scores), "alerts": build_alerts(scores),
+            "traffic": json.loads((RESULTS / "scan_day.json").read_text())}
     template = (ROOT / "demo" / "template.html").read_text(encoding="utf-8")
     text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     out = ROOT / "demo" / "index.html"

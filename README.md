@@ -63,12 +63,12 @@ explained the attack away as likely benign.
 
 ## Try the demo
 
-![The demo: false alarms that were real attacks, and results before and after the label fix](figures/demo.png)
+![The demo opens with one infected computer's traffic: a quiet day, then a port scan the dataset labels harmless](figures/demo.png)
 
-Download [`demo/index.html`](demo/index.html) and open it in a browser. It shows
-the mislabeled scans, results before and after the fix, and how a simple rule
-catches the scans the model can miss. Then you triage 50 saved alerts using the original model's evidence
-and AI reports, and see the answer and the retrained model's score.
+Download [`demo/index.html`](demo/index.html) and open it in a browser. It tells
+the whole story for a general reader: the data, the mislabeled scans, what changed
+after the fix, the rule that catches new scans, and what the AI got right and
+wrong. Then you triage 50 saved alerts yourself and see the answers.
 
 ## How it works
 
@@ -127,7 +127,8 @@ set `CICIDS_DIR`), then run the notebooks in order:
 
 The notebooks use the labels as released. To apply the label fix and retrain,
 run `python src/train_fixed_labels.py` (about 100 minutes on four CPU cores).
-`python src/port_scan_tests.py` repeats the port scan tests (about 35 minutes).
+`python src/port_scan_tests.py` repeats the port scan tests (about 35 minutes), and
+`python src/scan_day.py` rebuilds the traffic charts in the demo (about a minute).
 
 `requirements-lock.txt` lists the exact original environment (Python 3.14).
 Saved metrics are in `results/`, with earlier versions in `results/history/`.
