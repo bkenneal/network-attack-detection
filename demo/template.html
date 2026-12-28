@@ -3,13 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Intrusion alert triage</title>
-<meta name="claude:search" content="The illustrated story of a network intrusion detection project. It follows one infected computer scanning a lab network, shows how mislabeled port scans in a public dataset made a model look wrong, results before and after fixing the labels, and a simple rule that catches scans the model can miss. Then a person triages 50 saved alerts with model evidence and AI reports. Sky blue, navy and orange. Also: SOC triage demo, SHAP explanation viewer, data story.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..115,400..750&display=swap">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#7bafd4,#5c97c2);--navy:#13294b;--bg:light-dark(#fff,#0f1e36);--ink:light-dark(#13294b,#e9f1f8);--soft:light-dark(#4a5d7a,#a9bcd2);--line:light-dark(#d3dee9,#2b3f5e);--tint:light-dark(#e9f1f7,#162946);--deep:light-dark(#13294b,#081425);--hot:light-dark(#d2420a,#ff7d42);--cool:light-dark(#3d7ba8,#7bafd4);--mute:light-dark(#a3b5c8,#5b7190)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -51,6 +49,7 @@ a{color:inherit;text-underline-offset:3px}
 .hb{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .hb div div{display:flex;align-items:center;gap:9px;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.3;margin-block:3px}.hb i{height:14px;min-width:3px;flex:none;background:var(--c)}.hb .b{font-weight:700}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px;margin-top:44px;padding-top:26px;border-top:2px solid var(--ink)}
+#findings{padding-bottom:0}#findings .facts{margin-top:28px}
 .facts p{font-size:16px;line-height:1.5;margin-top:6px;color:var(--soft)}
 .tint{background:var(--tint)}
 .chart{margin-top:44px}.chart svg{display:block;margin-top:8px;width:100%;height:clamp(300px,34vw,420px);font:600 14px Archivo,system-ui,sans-serif;overflow:visible}
@@ -88,9 +87,9 @@ footer{background:var(--deep);color:#a9bcd2;font-size:15px;padding-block:32px!im
 </head>
 <body>
 <header class="band hero"><div class="in">
-<nav aria-label="Sections"><a href="#data">The data</a><a href="#mistakes">The mistakes</a><a href="#fix">The fix</a><a href="#unseen">The blind spot</a><a href="#ai">The AI</a><a href="#alerts">Try 50 alerts</a><a href="#lessons">What it shows</a></nav>
+<nav aria-label="Sections"><a href="#findings">Findings</a><a href="#data">The data</a><a href="#mistakes">The mistakes</a><a href="#fix">The fix</a><a href="#unseen">The blind spot</a><a href="#ai">The AI</a><a href="#alerts">Try 50 alerts</a><a href="#lessons">What it shows</a></nav>
 <div class="lede"><h1>The false alarms were real attacks</h1>
-<p>This capstone project trained models to find attacks in 2.1 million records of network traffic. Checking the best model’s mistakes led to 68,562 mislabeled records in a public benchmark dataset, and changed what the project could claim.</p></div>
+<p>This project trained models to find attacks in 2.1 million records of network traffic. Checking the best model’s mistakes led to 68,562 mislabeled records in a public benchmark dataset, and changed what the project could claim.</p></div>
 </div>
 <div class="scan"><canvas id="scan" role="img" aria-label="Ports contacted by one infected computer on Thursday 6 July 2017. It contacts a handful of ports a minute all day, except from 2:33 to 2:34 pm and 3:05 to 3:46 pm, when it contacts up to about 1,000."></canvas>
 <p class="tag" id="calm" style="left:0">An ordinary day: a handful of ports each minute</p><p class="tag r" id="wall">3:05 pm: up to 1,000 ports a minute</p></div>
@@ -98,6 +97,13 @@ footer{background:var(--deep);color:#a9bcd2;font-size:15px;padding-block:32px!im
 <div class="cap"><p>One infected computer on Thursday, 6 July 2017. Each mark is a group of ports it contacted that minute, low numbers at the bottom. A port is like a numbered door on a computer, and trying hundreds of doors is called a port scan. The dataset labels every orange mark as harmless.</p></div>
 </header>
 <main>
+<section class="band" id="findings"><div class="in">
+<h2>Three findings</h2>
+<div class="facts"><div><h3>The false alarms led to 68,562 mislabeled records</h3><p>328 of the model’s 330 “false alarms” were real port scans that the dataset labels harmless.</p></div>
+<div><h3>A simple rule beat the model on new port scans</h3><p>At a 1% false-alarm rate, counting the ports each machine contacts caught over 99%. The random forest caught anywhere from 4% to 94%, across versions with and without port data.</p></div>
+<div><h3>The AI explained away all 10 attacks the model missed</h3><p>In 50 reports, 299 of 300 citations matched the model’s evidence. A report can be faithful and still wrong.</p></div></div>
+</div></section>
+
 <section class="band" id="data"><div class="in split">
 <div><h2>Can a model catch attacks, and can an AI explain them honestly?</h2>
 <p>Security analysts face more alerts than they can read. This project tests two kinds of help: a model that flags suspicious traffic, and an AI assistant that explains each flag.</p>
@@ -126,9 +132,9 @@ footer{background:var(--deep);color:#a9bcd2;font-size:15px;padding-block:32px!im
 <section class="band tint" id="unseen"><div class="in">
 <div class="split top"><div><h2>A new kind of attack is harder, and a simple rule helped</h2>
 <p>Real attackers do things a model has never seen. So the project hid every port scan during training, then tested the forest on them.</p>
-<p>The result was a gamble. It caught anywhere from 11% to 94%, depending on which random trees the forest happened to grow. Counting ports worked far better.</p></div>
+<p>The result was a gamble. It caught anywhere from 11% to 94% without port data and 4% to 83% with it, depending on which random trees the forest happened to grow. Counting ports worked far better.</p></div>
 <div><div class="k"><span style="--c:var(--mute)">Random forest, no port data (range)</span><span style="--c:var(--cool)">Port-count rule</span></div><div id="gamble"></div>
-<p class="note">Share of scans caught at a 1% false-alarm rate. At a stricter 0.1%, the rule catches 97% of Friday’s scans and 55% of Thursday’s, and the forest under 2% of either.</p></div></div>
+<p class="note">Share of scans caught at a 1% false-alarm rate. The gray bars show only the forest without port data: the middle 90% of results from 100 forests. At a stricter 0.1%, the rule catches 97% of Friday’s scans and 55% of Thursday’s, and the forest under 2% of either.</p></div></div>
 <div class="chart"><h3>The most ports each computer contacted within a minute, Thursday</h3><svg id="rule" role="img" aria-label="Line chart. Ordinary computers contact about 5 ports a minute. The infected computer jumps to about 1,000 during its scans, far above the rule’s limit of 10."></svg></div>
 <p class="note">The rule flags any machine that contacts more than about 10 ports in a minute. Where a gray line crosses the limit, that is a false alarm. Both scans in the data were fast, so a slow scan could slip under it.</p>
 </div></section>
@@ -159,7 +165,7 @@ footer{background:var(--deep);color:#a9bcd2;font-size:15px;padding-block:32px!im
 <p style="margin-top:40px">All of this comes from one lab network, so scores this high say the staged attacks are easy to separate. They do not say how the model would do on a real company’s traffic. Testing on a second dataset is the natural next step.</p>
 </div></section>
 </main>
-<footer class="band"><div class="in"><p>By bkenneal on GitHub. Built with Python, scikit-learn, PyTorch, SHAP and the Claude API. Claude also helped with the code, found the mislabeled scans and ran the retraining.</p>
+<footer class="band"><div class="in"><p>By <a href="https://github.com/bkenneal">bkenneal</a>. <a href="https://github.com/bkenneal/network-attack-detection">See the code and full write-up on GitHub</a>. Built with Python, scikit-learn, PyTorch, SHAP and the Claude API. Claude also helped with the code, found the mislabeled scans and ran the retraining.</p>
 <p>This page replays saved results and does not detect anything live. The 50 alerts were picked to be hard, so results on them say nothing about overall accuracy.</p></div></footer>
 <script id="data-json" type="application/json">__DATA__</script>
 <script>
