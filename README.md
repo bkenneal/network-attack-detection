@@ -77,7 +77,7 @@ Claude generated 50 alert reports restricted to each alert's top six SHAP featur
 
 ## Repository structure
 
-- [`src/`](src/) - data loading and label fix (`dataset.py`), model training (`train_fixed_labels.py`), unseen-scan experiments (`port_scan_tests.py`), operating points (`operating_points.py`), AI report auditor (`audit_reports.py`), and demo builder (`build_demo.py`, `scan_day.py`)
+- [`src/`](src/) - data loading and label fix (`dataset.py`), model training (`train_fixed_labels.py`), neural network and evaluation helpers (`nids_extensions.py`), held-out attack family tests (`run_lofo.py`), unseen-scan experiments (`port_scan_tests.py`), operating points (`operating_points.py`), AI report auditor (`audit_reports.py`), and demo builder (`build_demo.py`, `scan_day.py`)
 - [`tests/`](tests/) - unit tests for the pipeline, audits, and demo generator (run in CI via [`.github/workflows/tests.yml`](.github/workflows/tests.yml))
 - [`notebooks/`](notebooks/) - end-to-end exploratory, modeling, and AI analyst notebooks
 - [`demo/`](demo/) - standalone interactive HTML walkthrough and alert triage app
@@ -114,4 +114,4 @@ run `python src/train_fixed_labels.py` (about 100 minutes on four CPU cores).
 
 ## AI assistance
 
-I designed and built the core architecture and initial implementation of this project. To refine the workflow and polish the codebase, I used Claude (Anthropic) as a pair-programming assistant, which found the data-labeling bug, ran the retraining, and helped write the CLI scripts. Claude is also integrated into the pipeline to generate the alert reports that this system evaluates.
+I designed and built the core architecture and initial implementation of this project. To refine the workflow and polish the codebase, I used Claude (Anthropic) as a pair-programming assistant, which found the data-labeling bug, ran the retraining, and helped write the CLI scripts. Claude also drafted the scaffolding for notebooks 02 and 03 and `src/nids_extensions.py` from my pipeline design, which I then reviewed, edited, and ran. Claude is also integrated into the pipeline to generate the alert reports that this system evaluates.
