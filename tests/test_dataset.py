@@ -59,3 +59,10 @@ def test_load_clean_drops_bad_rows_and_treats_attempted_as_benign(tmp_path):
     assert list(out.is_attack) == [0, 0]
     with pytest.raises(FileNotFoundError):
         load_clean(tmp_path / "empty")
+
+
+def test_load_clean_rejects_rows_without_a_label(tmp_path):
+    pd.DataFrame({"Flow Duration": [5, 6], "Label": ["BENIGN", None]}).to_csv(
+        tmp_path / "Monday.csv", index=False)
+    with pytest.raises(ValueError, match="1 rows have no label"):
+        load_clean(tmp_path)

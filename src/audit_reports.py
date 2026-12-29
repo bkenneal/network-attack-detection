@@ -26,14 +26,14 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 WORD_LIMIT = 120
-_FEATURE_LINE = re.compile(
+FEATURE_LINE = re.compile(
     r"^- (?P<name>.+?): value=(?P<value>\S+), SHAP contribution=(?P<shap>[+-]\S+)$",
     re.MULTILINE)
 
 
 def prompt_contributions(prompt: str) -> dict[str, float]:
     """Feature -> SHAP contribution, as the model saw them in its prompt."""
-    return {m["name"]: float(m["shap"]) for m in _FEATURE_LINE.finditer(prompt)}
+    return {m["name"]: float(m["shap"]) for m in FEATURE_LINE.finditer(prompt)}
 
 
 def direction_errors(evidence: list[dict], contributions: dict[str, float]) -> list[str]:
@@ -89,7 +89,8 @@ def audit_case(case: dict, fixed_label: str) -> dict:
 
 
 def main() -> None:
-    cases = json.loads((ROOT / "results" / "analyst_layer_outputs.json").read_text())
+    cases = json.loads((ROOT / "results" / "analyst_layer_outputs.json").read_text(
+        encoding="utf-8"))
     fixed = pd.read_csv(ROOT / "results" / "results_analyst_case_labels.csv",
                         index_col="case")["fixed_label"]
     audit = pd.DataFrame([audit_case(c, fixed[c["case"]]) for c in cases])

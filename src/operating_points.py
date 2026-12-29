@@ -97,11 +97,11 @@ def load_evaluations() -> dict[str, dict]:
     """Saved test scores for each evaluation: labels, families and model scores."""
     out = {}
     for name, filename in EVALUATIONS.items():
-        data = np.load(RESULTS / filename)
-        models = {k: data[k] for k in sorted(data.files)
-                  if k not in ("y", "family", "family_names")}
-        families = data["family_names"][data["family"]] if "family" in data.files else None
-        out[name] = {"y": data["y"], "families": families, "models": models}
+        with np.load(RESULTS / filename) as data:
+            models = {k: data[k] for k in sorted(data.files)
+                      if k not in ("y", "family", "family_names")}
+            families = data["family_names"][data["family"]] if "family" in data.files else None
+            out[name] = {"y": data["y"], "families": families, "models": models}
     return out
 
 
@@ -169,6 +169,7 @@ def main() -> None:
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.4, -0.17), ncol=2)
     fig.tight_layout()
     fig.savefig(ROOT / "figures" / "fig_label_fix.png", dpi=160)
+    plt.close(fig)
 
     print(every.round(4).to_string(index=False))
     print(prev.round(4).to_string(index=False))

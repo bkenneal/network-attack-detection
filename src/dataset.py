@@ -37,6 +37,9 @@ def load_clean(data_dir: Path) -> pd.DataFrame:
         day["source_file"] = p.name
         frames.append(day)
     df = pd.concat(frames, ignore_index=True)
+    if df["Label"].isna().any():   # would otherwise count as attacks below
+        raise ValueError(f"{df['Label'].isna().sum()} rows have no label; "
+                         "re-download the CSVs")
     label = df["Label"].str.strip()
     attempted = label.str.contains("Attempted", case=False, na=False)
     df["label_clean"] = label.mask(attempted, "BENIGN")

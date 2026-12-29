@@ -64,7 +64,8 @@ def summarize(df: pd.DataFrame) -> dict:
 def main() -> None:
     df = label_hidden_scans(load_clean(Path(os.environ.get("CICIDS_DIR", ROOT / "data"))))
     out = ROOT / "results" / "scan_day.json"
-    out.write_text(json.dumps(summarize(df), separators=(",", ":")) + "\n")
+    out.write_text(json.dumps(summarize(df), separators=(",", ":")) + "\n",
+                   encoding="utf-8")
     print(f"wrote {out}")
 
 

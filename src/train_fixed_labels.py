@@ -105,9 +105,9 @@ def train_and_save(df: pd.DataFrame, sets: dict[str, list[str]]) -> None:
                                            random_state=RANDOM_STATE)
     splits = {"random": (df.loc[train_idx], df.loc[test_idx]),
               "time": chronological_split(df, flow_times(df))}
-    saved = np.load(ROOT / "results" / "scores_test.npz")
-    analyst_case_labels(splits["random"][1], saved["y"], saved["RF-FULL"]).to_csv(
-        ROOT / "results" / "results_analyst_case_labels.csv", index=False)
+    with np.load(ROOT / "results" / "scores_test.npz") as saved:
+        cases = analyst_case_labels(splits["random"][1], saved["y"], saved["RF-FULL"])
+    cases.to_csv(ROOT / "results" / "results_analyst_case_labels.csv", index=False)
     kinds = {"random": ["LR", "MLP-wCE", "MLP-focal", "RF"], "time": ["RF"]}
     for split, (train, test) in splits.items():
         scores = {}

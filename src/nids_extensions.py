@@ -1,14 +1,14 @@
 """
-nids_extensions.py — Capstone modeling extensions.
+nids_extensions.py — neural network, held-out family and evaluation helpers.
 
 Implements four additions to the LR/RF baseline pipeline:
   1. PyTorch MLP benchmark: weighted cross-entropy vs. focal loss
-  2. Leave-one-attack-family-out (LOFO) generalization experiment
-  3. Operating-point analysis: recall at fixed false-positive rates
+  2. Operating-point analysis: recall at fixed false-positive rates
+  3. Leave-one-attack-family-out (LOFO) generalization experiment
   4. Temporal-split helpers (day-based via source_file); not yet run, so no
      reported result uses them
 
-Conventions (match EDA scaffold):
+Conventions (same as notebook 01):
   RANDOM_STATE = 320, shared stratified split, scaler fit on train only
   (to avoid leakage), STRICT vs FULL feature sets passed in by caller.
 
@@ -25,13 +25,12 @@ import torch
 import torch.nn as nn
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
-    roc_curve, precision_recall_curve, brier_score_loss,
+    roc_curve, brier_score_loss,
     f1_score, precision_score, recall_score, roc_auc_score,
     average_precision_score,
 )
 
 RANDOM_STATE = 320
-torch.manual_seed(RANDOM_STATE)
 
 
 # ----------------------------------------------------------------------------
@@ -121,6 +120,7 @@ def train_mlp(
     """
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     rng = np.random.RandomState(RANDOM_STATE)
+    torch.manual_seed(RANDOM_STATE)     # starting weights, dropout, batch order
 
     # --- inner train/val split (stratified on the binary target) -----------
     idx = np.arange(len(X_train))
@@ -219,7 +219,7 @@ def mlp_predict_proba(result: MLPResult, X: pd.DataFrame,
 
 
 # ----------------------------------------------------------------------------
-# 3. Operating-point analysis: recall at fixed FPR + threshold table
+# 2. Operating-point analysis: recall at fixed FPR + threshold table
 #    (accuracy saturates on CICIDS2017; what matters for a SOC is how many
 #     attacks you catch at an alert budget you can actually staff)
 # ----------------------------------------------------------------------------
@@ -277,7 +277,7 @@ def time_inference(predict_fn, X, n_repeats: int = 3) -> dict:
 
 
 # ----------------------------------------------------------------------------
-# 2. Leave-one-attack-family-out (LOFO) generalization
+# 3. Leave-one-attack-family-out (LOFO) generalization
 # ----------------------------------------------------------------------------
 
 def lofo_split(df: pd.DataFrame, family: str, label_col: str = "label_clean"):
@@ -313,7 +313,7 @@ def lofo_evaluate(train_fn, predict_fn, df, families, features,
 
     For each family: train without it, set the threshold at
     `operating_fpr` on held-out benign, report detection rate on the
-    unseen family. Also reports the family's base rate for context.
+    unseen family.
     """
     rows = []
     for family in families:
@@ -370,5 +370,7 @@ def compare_splits_report(random_metrics: dict, temporal_metrics: dict) -> pd.Da
     """Side-by-side table: random stratified vs temporal split."""
     out = pd.DataFrame([random_metrics, temporal_metrics],
                        index=["random_stratified", "temporal_day_holdout"])
-    out.loc["delta"] = out.loc["temporal_day_holdout"] - out.loc["random_stratified"]
+    metrics = out.select_dtypes("number").columns      # skips the model name
+    out.loc["delta", metrics] = (out.loc["temporal_day_holdout", metrics]
+                                 - out.loc["random_stratified", metrics])
     return out

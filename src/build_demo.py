@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from audit_reports import _FEATURE_LINE, select_cases, stratum
+from audit_reports import FEATURE_LINE, select_cases, stratum
 from operating_points import threshold_for_budget
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,10 +31,10 @@ SCANS = {"PortScan": "Port scans, Friday",
 
 def load_scores() -> dict:
     """Original and retrained random forest scores on the same test flows."""
-    old, new = (np.load(RESULTS / f) for f in
-                ("scores_test.npz", "scores_fixed_labels_random.npz"))
-    return {"original_attack": old["y"], "attack": new["y"], "old": old["RF-FULL"],
-            "new": new["RF-FULL"], "families": new["family_names"][new["family"]]}
+    with (np.load(RESULTS / "scores_test.npz") as old,
+          np.load(RESULTS / "scores_fixed_labels_random.npz") as new):
+        return {"original_attack": old["y"], "attack": new["y"], "old": old["RF-FULL"],
+                "new": new["RF-FULL"], "families": new["family_names"][new["family"]]}
 
 
 def build_story(s: dict) -> dict:
@@ -61,7 +61,7 @@ def build_story(s: dict) -> dict:
 
 
 def build_alerts(s: dict) -> list[dict]:
-    cases = json.loads((RESULTS / "analyst_layer_outputs.json").read_text())
+    cases = json.loads((RESULTS / "analyst_layer_outputs.json").read_text(encoding="utf-8"))
     flows = pd.read_csv(RESULTS / "results_analyst_case_labels.csv", index_col="case")
     position = dict(select_cases(s["families"], s["original_attack"], s["old"]))
     alerts = []
@@ -75,7 +75,7 @@ def build_alerts(s: dict) -> list[dict]:
             "verdict": c["report"]["verdict"],
             "features": [{"name": m["name"], "value": float(m["value"]),
                           "shap": float(m["shap"])}
-                         for m in _FEATURE_LINE.finditer(c["prompt"])],
+                         for m in FEATURE_LINE.finditer(c["prompt"])],
             "explanation": c["report"]["explanation"],
             "action": c["report"]["recommended_action"],
         })
@@ -87,7 +87,7 @@ def build_alerts(s: dict) -> list[dict]:
 def main() -> None:
     scores = load_scores()
     data = {"story": build_story(scores), "alerts": build_alerts(scores),
-            "traffic": json.loads((RESULTS / "scan_day.json").read_text())}
+            "traffic": json.loads((RESULTS / "scan_day.json").read_text(encoding="utf-8"))}
     template = (ROOT / "demo" / "template.html").read_text(encoding="utf-8")
     text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     out = ROOT / "demo" / "index.html"

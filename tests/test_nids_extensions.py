@@ -2,8 +2,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nids_extensions import (lofo_evaluate, lofo_split, mlp_predict_proba,
-                             recall_at_fpr, temporal_split, train_mlp)
+from nids_extensions import (compare_splits_report, evaluate_model, lofo_evaluate,
+                             lofo_split, mlp_predict_proba, recall_at_fpr,
+                             temporal_split, train_mlp)
 from run_lofo import feature_sets
 
 
@@ -62,3 +63,18 @@ def test_mlp_learns_a_simple_signal(flows, loss):
                     verbose=False)
     p = mlp_predict_proba(res, X)
     assert p[flows.is_attack == 1].mean() > p[flows.is_attack == 0].mean() + 0.3
+
+
+def test_mlp_training_is_repeatable(flows):
+    X = flows[["signal", "noise"]]
+    first, second = (train_mlp(X, flows.is_attack, max_epochs=2, batch_size=256,
+                               verbose=False).history for _ in range(2))
+    assert first == second
+
+
+def test_compare_splits_report_subtracts_only_the_metrics():
+    y = np.array([0, 0, 1, 1])
+    out = compare_splits_report(evaluate_model("RF", y, np.array([0.1, 0.2, 0.8, 0.9])),
+                                evaluate_model("RF", y, np.array([0.1, 0.8, 0.2, 0.9])))
+    assert out.loc["delta", "recall"] == -0.5
+    assert pd.isna(out.loc["delta", "model"])
