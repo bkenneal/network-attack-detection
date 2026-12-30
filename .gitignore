@@ -3,6 +3,8 @@
 *.parquet
 *.gz
 *.joblib
+*.pt
+*.pth
 
 # Python
 .venv/
@@ -10,5 +12,8 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
+# API keys
+.env
+*.env
 
 .DS_Store

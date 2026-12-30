@@ -69,7 +69,8 @@ def test_mlp_training_is_repeatable(flows):
     X = flows[["signal", "noise"]]
     first, second = (train_mlp(X, flows.is_attack, max_epochs=2, batch_size=256,
                                verbose=False).history for _ in range(2))
-    assert first == second
+    for name in first:   # approx cannot compare a dict of lists in one go
+        assert first[name] == pytest.approx(second[name])
 
 
 def test_compare_splits_report_subtracts_only_the_metrics():

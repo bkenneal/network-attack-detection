@@ -1,8 +1,0 @@
-case,L1_schema,L2_evidence_whitelist,L2_no_stray_features,L3_no_invented_ip,L3_no_invented_cve,L3_no_invented_port,band_matches_probability
-TP-DoS Hulk,True,True,True,True,True,True,True
-TP-PortScan,True,True,True,True,True,True,True
-TP-Bot,True,True,True,True,True,True,True
-TP-FTP-Patator,True,True,True,True,True,True,True
-TP-borderline,True,True,True,True,True,True,True
-FP-or-most-suspicious-benign,True,True,True,True,True,True,True
-TN-clean,True,True,False,True,True,True,True

@@ -134,7 +134,7 @@ def main() -> None:
          "precision": precision_at_prevalence(r.recall_median,
                                               r.heldout_fpr_median, p)}
         for r in ops[ops.model == "RF-FULL"].itertuples() for p in PREVALENCES])
-    prev.round(3).to_csv(RESULTS / "results_precision_by_prevalence.csv", index=False)
+    prev.round(4).to_csv(RESULTS / "results_precision_by_prevalence.csv", index=False)
 
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
                          "axes.spines.right": False})
