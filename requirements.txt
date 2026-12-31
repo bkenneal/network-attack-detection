@@ -1,11 +1,11 @@
-# Direct dependencies. requirements-lock.txt is the full original environment.
+# Direct dependencies. requirements-lock.txt is the full environment.
 anthropic==0.116.0
 ipykernel==7.3.0
 joblib==1.5.3
 matplotlib==3.11.0
 numpy==2.4.6
 pandas==3.0.3
-pyarrow==24.0.0
+pyarrow==26.0.1
 pydantic==2.13.4
 scikit-learn==1.9.0
 scipy==1.18.0

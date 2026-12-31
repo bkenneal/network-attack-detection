@@ -86,7 +86,7 @@ Claude generated 50 alert reports restricted to each alert's top six SHAP featur
 
 ## Run it
 
-The quickstart below uses the saved results, so it needs **no dataset download or API key** (CI runs on Python 3.13; [`requirements-lock.txt`](requirements-lock.txt) records the original Python 3.14 environment):
+The quickstart below uses the saved results, so it needs **no dataset download or API key** (CI runs on Python 3.13; [`requirements-lock.txt`](requirements-lock.txt) records the full Python 3.14 environment):
 
 ```bash
 git clone https://github.com/bkenneal/network-attack-detection.git
