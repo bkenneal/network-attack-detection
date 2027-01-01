@@ -44,7 +44,7 @@ Unseen port scans were much less reliable (tested on both the release-labeled **
 | No ports, plus a per-machine port-count feature | 1% to 3% | 2% to 36% |
 | **Port-count rule alone (no ML model)** | **99.8%** | **99.9%** |
 
-The rule simply flags any machine contacting more than ~10 ports in a minute. Adding that feature inside the forest failed, likely because almost no remaining training attacks have a high port count, which points to a **hybrid design**: ML for known attack families plus a deterministic rule for scans. At a tighter 0.1% false-alarm rate, the forest catches **<2%** of either scan while the rule still catches **97%** (Friday) and **55%** (Thursday).
+The rule simply flags any machine contacting more than ~10 ports in a minute. Adding that feature inside the forest failed, likely because almost no remaining training attacks have a high port count, which points to a **hybrid design**: ML for known attack families plus a deterministic rule for scans. At a tighter 0.1% false-alarm rate, the forest catches **<2%** of either scan while the rule still catches **97%** (Friday) and **55%** (Thursday), with its limit raised to about 970 ports a minute.
 
 ### 3. Low false-alarm rates still flood analysts at real base rates
 
@@ -58,6 +58,8 @@ Claude generated 50 alert reports restricted to each alert's top six SHAP featur
 - **Rubber-stamping misses:** On 10 real attacks the model missed, all 10 reports explained the traffic away as likely benign.
 
 ## How it works
+
+![Diagram of the project: the traffic is cleaned and three models are trained, then the work splits into fixing the mislabeled scans, testing unseen port scans, and auditing AI reports, and all three lead to the live demo](figures/how_it_works.png)
 
 1. **Data.** Uses the [corrected CICIDS2017](https://intrusion-detection.distrinet-research.be/WTMC2021/tools_datasets.html) release rather than the original, whose flow construction and labels [contain errors](https://lirias.kuleuven.be/retrieve/713070). Cleaning removes 0.189% of rows.
 2. **Label fix.** [`src/dataset.py`](src/dataset.py) applies the dataset authors' later documentation rules to relabel the Thursday port scans.
@@ -82,7 +84,7 @@ Claude generated 50 alert reports restricted to each alert's top six SHAP featur
 - [`notebooks/`](notebooks/) - exploratory analysis, modeling, and AI analyst notebooks
 - [`demo/`](demo/) - standalone interactive HTML walkthrough and alert triage demo
 - [`results/`](results/) - saved metrics and score arrays for offline reproduction
-- [`figures/`](figures/) - demo screenshot, label-fix chart, and notebook 02 charts (which use the dataset's original labels)
+- [`figures/`](figures/) - demo screenshot, project diagram (with its editable `.drawio` file), label-fix chart, and notebook 02 charts (which use the dataset's original labels)
 
 ## Run it
 

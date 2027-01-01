@@ -1,0 +1,154 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="overview" name="How it works">
+    <mxGraphModel dx="1300" dy="1010" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="1010" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="How the network attack detection project works" style="text;html=1;align=left;verticalAlign=middle;fontSize=28;fontStyle=1;fontColor=#13294B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1240" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="load" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Load the traffic&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;2.1 million records from five days, in the corrected CICIDS2017 release&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="92" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="clean" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Clean and split&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;0.189% of rows removed, then 80% for training and 20% for testing&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="350" y="92" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="features" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Choose the features&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;75 with ports and protocol, 72 without. No IP addresses or timestamps&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="670" y="92" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="train" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Train three models&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Logistic regression, random forest and neural network, on the released labels&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="990" y="92" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="load-clean" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="load" target="clean">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="clean-features" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="clean" target="features">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="features-train" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="features" target="train">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="mistakes" value="Check the mistakes" style="swimlane;html=1;startSize=50;horizontal=1;collapsible=0;rounded=1;absoluteArcSize=1;arcSize=16;swimlaneLine=0;fillColor=#E9F1F8;swimlaneFillColor=#E9F1F8;strokeColor=#E9F1F8;fontColor=#13294B;fontSize=18;fontStyle=1;fontFamily=Helvetica;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="30" y="262" width="392" height="584" as="geometry"/>
+        </mxCell>
+        <mxCell id="unseen" value="Test unseen attacks" style="swimlane;html=1;startSize=50;horizontal=1;collapsible=0;rounded=1;absoluteArcSize=1;arcSize=16;swimlaneLine=0;fillColor=#E9F1F8;swimlaneFillColor=#E9F1F8;strokeColor=#E9F1F8;fontColor=#13294B;fontSize=18;fontStyle=1;fontFamily=Helvetica;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="454" y="262" width="392" height="584" as="geometry"/>
+        </mxCell>
+        <mxCell id="explain" value="Explain the alerts" style="swimlane;html=1;startSize=50;horizontal=1;collapsible=0;rounded=1;absoluteArcSize=1;arcSize=16;swimlaneLine=0;fillColor=#E9F1F8;swimlaneFillColor=#E9F1F8;strokeColor=#E9F1F8;fontColor=#13294B;fontSize=18;fontStyle=1;fontFamily=Helvetica;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="878" y="262" width="392" height="584" as="geometry"/>
+        </mxCell>
+        <mxCell id="alarms" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Look into the false alarms&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;328 of the random forest's 330 alerts on &quot;benign&quot; traffic were real port scans&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="mistakes">
+          <mxGeometry x="20" y="56" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="fix" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Fix the labels&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;68,562 port scan records relabeled as attacks, using the dataset authors' rules&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FF7D42;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="mistakes">
+          <mxGeometry x="20" y="190" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="retrain" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Retrain and retest&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Alert thresholds set on half of the benign test traffic, then measured on the other half&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="mistakes">
+          <mxGeometry x="20" y="324" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="&lt;div style=&quot;font-size:18px;font-weight:bold;&quot;&gt;Over 99.9% of attacks caught&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Random forest and neural network, with the false-alarm rate held to 0.1%&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#13294B;strokeColor=#13294B;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Helvetica;spacing=10;" vertex="1" parent="mistakes">
+          <mxGeometry x="20" y="460" width="352" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="holdout" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Leave all port scans out of training&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Friday's scans and the relabeled Thursday scans&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="unseen">
+          <mxGeometry x="20" y="56" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="forest" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Random forest&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Learns from the other attacks, its trees redrawn 100 times&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="unseen">
+          <mxGeometry x="20" y="190" width="168" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Port-count rule&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Flags a machine that contacts more than about 10 ports a minute&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="unseen">
+          <mxGeometry x="204" y="190" width="168" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="&lt;div style=&quot;font-size:20px;font-weight:bold;&quot;&gt;4% to 94%&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;of scans caught, in the middle 90% of redraws&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="unseen">
+          <mxGeometry x="20" y="338" width="168" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2b" value="&lt;div style=&quot;font-size:20px;font-weight:bold;&quot;&gt;Over 99%&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;of scans caught&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="unseen">
+          <mxGeometry x="204" y="338" width="168" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="&lt;div style=&quot;font-size:18px;font-weight:bold;&quot;&gt;The simple rule beat the forest&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;On port scans left out of training, with the false-alarm rate held to 1%&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#13294B;strokeColor=#13294B;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Helvetica;spacing=10;" vertex="1" parent="unseen">
+          <mxGeometry x="20" y="460" width="352" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="pick" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Pick 50 cases&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Hits, misses, close calls, false alarms and clean traffic, from the first random forest&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="explain">
+          <mxGeometry x="20" y="56" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="write" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Claude writes a report on each&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;It may cite only the six features that mattered most to the model (SHAP)&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="explain">
+          <mxGeometry x="20" y="190" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="check" value="&lt;div style=&quot;font-size:16px;font-weight:bold;&quot;&gt;Code checks every report&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;Looks for invented details and for reasons that don't match the model&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#13294B;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="explain">
+          <mxGeometry x="20" y="324" width="352" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="&lt;div style=&quot;font-size:18px;font-weight:bold;&quot;&gt;Faithful, but not always right&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;299 of 300 citations matched the model, yet all 10 missed attacks were explained away&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#13294B;strokeColor=#13294B;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Helvetica;spacing=10;" vertex="1" parent="explain">
+          <mxGeometry x="20" y="460" width="352" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="alarms-fix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="mistakes" source="alarms" target="fix">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fix-retrain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="mistakes" source="fix" target="retrain">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="retrain-r1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="mistakes" source="retrain" target="r1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="pick-write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="explain" source="pick" target="write">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="write-check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="explain" source="write" target="check">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="check-r3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="explain" source="check" target="r3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="holdout-forest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.2386;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="unseen" source="holdout" target="forest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="holdout-rule" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.7614;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="unseen" source="holdout" target="rule">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="forest-f2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="unseen" source="forest" target="f2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule-r2b" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="unseen" source="rule" target="r2b">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2-r2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.2386;entryY=0;" edge="1" parent="unseen" source="f2" target="r2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2b-r2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.7614;entryY=0;" edge="1" parent="unseen" source="r2b" target="r2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="train-explain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.6429;entryY=0;" edge="1" parent="1" source="train" target="explain">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="train-mistakes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="train" target="mistakes">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1130" y="232"/>
+              <mxPoint x="226" y="232"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fix-holdout" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="fix" target="holdout">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="438" y="502"/>
+              <mxPoint x="438" y="368"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <UserObject id="demo" label="&lt;div style=&quot;font-size:18px;font-weight:bold;&quot;&gt;Live demo&lt;/div&gt;&lt;div style=&quot;font-size:14px;margin-top:4px;&quot;&gt;One web page that tells this story and lets you judge 50 saved alerts yourself: bkenneal.github.io/network-attack-detection/demo&lt;/div&gt;" link="https://bkenneal.github.io/network-attack-detection/demo/">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#7BAFD4;strokeColor=#7BAFD4;strokeWidth=1.5;fontColor=#13294B;fontFamily=Helvetica;spacing=10;" vertex="1" parent="1">
+            <mxGeometry x="30" y="896" width="1240" height="88" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="mistakes-demo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.1581;entryY=0;" edge="1" parent="1" source="mistakes" target="demo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="unseen-demo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.5000;entryY=0;" edge="1" parent="1" source="unseen" target="demo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="explain-demo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#13294B;strokeWidth=2;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;entryX=0.8419;entryY=0;" edge="1" parent="1" source="explain" target="demo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
